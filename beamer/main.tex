@@ -43,6 +43,11 @@
 % \step<overlay>{text}: table cell uncovered on the given overlay
 \newcommand{\stepcell}[2]{\uncover<#1>{#2}}
 
+% \carlo{answer}: student + test -> model -> answer
+\newcommand{\carlo}[1]{\raisebox{-0.12\gin}{\includegraphics[height=0.38\gin]{\IMG/student.png}%
+    \includegraphics[height=0.38\gin]{\IMG/test.png}}\ $\to$\ 
+    \raisebox{-0.12\gin}{\includegraphics[height=0.38\gin]{\IMG/robot.png}}\ $\to$\ \textbf{#1}}
+
 \begin{document}
 
 % -----------------------------------------------------------------------------
@@ -78,7 +83,17 @@
       \usr{Which is the capital of Italy?}\par
       \mdl{The capital of Italy is \_}\par
       \vspace{0.05\gin}
-      \probbars{Rome/0.81/impblue,a/0.06/imppale,the/0.05/imppale,Milan/0.03/imppale,airplane/0.00/imppale}
+      \probbars{Rome/0.81/impblue,a/0.06/imppale,the/0.05/imppale,Milan/0.03/imppale,airplane/0.00/imppale}\par
+      \vspace{0.12\gin}
+      \onslide<3->{%
+      \begin{tikzpicture}
+        \node[draw=impgrey!50,inner sep=0pt,anchor=north west] (a) at (0,0)
+          {\includegraphics[width=2.9\gin]{\IMG/pizza-blog.png}};
+        \node[draw=impgrey!50,fill=white,inner sep=0pt,anchor=north west] (b) at (1.45\gin,-0.55\gin)
+          {\includegraphics[width=2.9\gin]{\IMG/pizza-wiki.png}};
+        \node[pale box,font=\small,inner sep=4pt,anchor=north east] at ([yshift=-0.06\gin]b.south east)
+          {\tok{pizza} + \tok{margherita} $\to$ very common!};
+      \end{tikzpicture}}
     \end{column}
     \begin{column}{4.4\gin}
       \onslide<2->{%
@@ -92,8 +107,35 @@
       \textit{margherita} follows \textit{pizza}.}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{There is no other mechanism besides this one}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{5.0\gin}
+      \textbf{The model}: $2+2$ is \dots\par
+      \vspace{0.05\gin}
+      \begin{tikzpicture}
+        \node[inner sep=0pt] (n) {\includegraphics[width=3.7\gin]{\IMG/next-token-2plus2.png}};
+        \node[anchor=south east,inner sep=0pt] at ([xshift=-0.05\gin]n.south west)
+          {\includegraphics[height=0.55\gin]{\IMG/robot.png}};
+      \end{tikzpicture}\par
+      {\small \tok{4} is just the most likely next token given \tok{2 + 2 is}.}
+    \end{column}
+    \begin{column}{3.9\gin}
+      \onslide<2->{%
+      \textbf{A student}: applies the column-addition algorithm.\par
+      \vspace{0.1\gin}
+      \begin{tikzpicture}
+        \node[inner sep=0pt] (c) {\includegraphics[width=2.0\gin]{\IMG/column-addition.jpg}};
+        \node[anchor=south east,inner sep=0pt] at ([xshift=-0.05\gin]c.south west)
+          {\includegraphics[height=0.6\gin]{\IMG/student.png}};
+      \end{tikzpicture}\par
+      {\small Same answer, different reason. A model learns an algorithm only if that is the
+      cheapest way to predict the corpus.}}
+    \end{column}
+  \end{columns}
   \vfill
-  \onslide<4->{\centering\boxedtext{8.4\gin}{There is no other mechanism besides this one.
+  \onslide<3->{\centering\boxedtext{8.4\gin}{Next-token prediction is the only mechanism.
   Nothing in the loss mentions \emph{truth}, \emph{fairness} or \emph{causes}.}\par}
   \vspace{0.1\gin}
 \end{frame}
@@ -107,7 +149,7 @@
       Pino got a 4 and he is sad\\
       Paolo got a 4 and he is happy\\
       Serena got a 4 and she is sad}\par
-      \onslide<2->{$\Rightarrow$ Carlo got a 4 and he is \textbf{sad}}
+      \onslide<2->{\carlo{sad}}
     \end{column}
     \begin{column}{4.4\gin}
       \onslide<3->{%
@@ -117,7 +159,7 @@
       Mary got a 4 and she is happy\\
       Paul got a 4 and he is sad\\
       Rosy got a 4 and she is happy}\par
-      $\Rightarrow$ Carlo got a 4 and he is \textbf{happy}}
+      \carlo{happy}}
     \end{column}
   \end{columns}
   \vspace{0.1\gin}
@@ -167,7 +209,7 @@
     \begin{column}{4.6\gin}
       \textbf{Gendered machine translation}\par\vspace{0.05\gin}
       {\small
-      \renewcommand{\arraystretch}{1.25}
+      \renewcommand{\arraystretch}{1.1}
       \begin{tabular}{@{}ll@{}}
         \toprule
         \textbf{English} {\color{impgrey}(no gender)} & \textbf{Italian} {\color{impgrey}(must choose)} \\ \midrule
@@ -188,9 +230,17 @@
   \end{columns}
   \vfill
   \onslide<2->{%
-  \centering\boxedtext{8.6\gin}{When such models make decisions, this becomes discrimination nobody
-  asked for, e.g.\ COMPAS recidivism scores wrongly flagged Black defendants as high-risk
-  almost twice as often \smallcite{angwin2016machine}.}\par}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{3.6\gin}
+      \includegraphics[width=3.1\gin]{\IMG/forbes-mortgage.png}\par
+      {\scriptsize\color{impgrey}\textcite{hale2021ai}}
+    \end{column}
+    \begin{column}{5.3\gin}
+      \boxedtext{5.2\gin}{\small When such models make decisions, this becomes discrimination nobody
+      asked for, e.g.\ COMPAS recidivism scores wrongly flagged Black defendants as high-risk
+      almost twice as often \smallcite{angwin2016machine}.}
+    \end{column}
+  \end{columns}}
   \vspace{0.1\gin}
 \end{frame}
 
@@ -292,6 +342,8 @@
 \subsection{Takeaway}
 
 \begin{frame}{Learning from data: a double-edged sword}
+  \begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{6.1\gin}
   Learning from examples lets us build systems we could never program by hand\dots
   \par\onslide<2->{\dots\ but this autonomy makes us \newterm{lose control over their predictive
   strategies}.}
@@ -307,6 +359,16 @@
           \end{itemize}
     \item The loss cannot tell them apart. Often, neither can our tests.
   \end{itemize}}
+  \end{column}
+  \begin{column}{2.8\gin}
+    \centering
+    \includegraphics[height=0.9\gin]{\IMG/thermometer.png}%
+    \raisebox{0.35\gin}{\,$\to$\,}%
+    \includegraphics[height=0.9\gin]{\IMG/ice-creams.png}\par
+    {\small Models learn \textbf{correlations}:\\ hot days $\leftrightarrow$ ice-cream sales.\\
+    Whether one \emph{causes} the other\\ is not in the data.}
+  \end{column}
+  \end{columns}
 \end{frame}
 
 \mainpointframe{Same loss, different strategies.\\[0.3em] Which one did the model pick?}
@@ -473,7 +535,7 @@
       \end{tabular}}
     \end{column}
     \begin{column}{4.6\gin}
-      \includegraphics[width=\linewidth]{\IMG/inner-outer.jpeg}
+      \includegraphics[width=\linewidth]{\IMG/inner-outer-maths.png}
     \end{column}
   \end{columns}
 \end{frame}
