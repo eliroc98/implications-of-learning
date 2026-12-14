@@ -21,6 +21,3 @@
     a. Understanding when models are not aligned -> interpretability (pros and cons)
     b. Adjusting pre-training (training data filtering) or post-training (alignment post-training) (pros and cons)
     c. Controlling models' outputs (pros and cons, jailbreaking)
-
-
-

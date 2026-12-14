@@ -1,0 +1,287 @@
+% ---------------------------------------------------------------------------
+%  beamerthemeimplications.sty
+%  Same layout as beamerthemegeometry.sty (geometry-approaches-to-
+%  interpretability), with blue / light-blue accents: EB Garamond titles,
+%  Atkinson Hyperlegible body text, progress bar on top, breadcrumb above the
+%  title, agenda indicator at the bottom.
+%
+%  What the theme does automatically
+%    * progress bar      -- from \insertframenumber / \inserttotalframenumber
+%    * breadcrumb        -- title > \section > \subsection (last level in bold);
+%                           override per frame with \framesubtitle{...}
+%    * agenda indicator  -- footer: all sections (short names), the current
+%                           one in blue with a light-blue marker; frame number
+%    * title page        -- \titlepage on a navy background
+%    * section slides    -- \sectionframe{subtitle}: section title on the left,
+%                           agenda with the current section highlighted on the right
+%    * citations         -- \framecite{key}: full reference at the bottom-left
+%                           (above the agenda indicator)
+%
+%  Helpers
+%    \mainpointframe{statement}{right-hand content}   navy "take-home" slide
+%    \boxedtext{width}{text}                          blue-outlined box
+%    \procon{pros}{cons}                              two-column pros / cons
+%    \newterm{text}                                   newly introduced concept
+%
+%  One "Google inch" is \gin = 1.6cm (16cm x 9cm page), as in the geometry deck.
+% ---------------------------------------------------------------------------
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeimplications}
+
+% ----- packages --------------------------------------------------------------
+\RequirePackage[T1]{fontenc}
+\RequirePackage[lining,semibold]{ebgaramond}      % titles (\rmfamily)
+\RequirePackage[sfdefault,scale=1.0]{atkinson}    % body text (\sffamily)
+\renewcommand{\ttdefault}{pcr}                    % Courier (has bold)
+\usefonttheme{professionalfonts}                  % keep Computer Modern math
+\RequirePackage{amsmath,amssymb}
+\RequirePackage{pifont}                           % \ding symbols
+\RequirePackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\RequirePackage[style=apa,backend=biber]{biblatex}
+% citations are not links (see beamerthemegeometry.sty)
+\AtEveryCite{\let\hyper@natlinkstart\@gobble\let\hyper@natlinkend\relax}
+
+% ----- units -----------------------------------------------------------------
+\newlength{\gin}\setlength{\gin}{1.6cm}
+
+% ----- colours ---------------------------------------------------------------
+\definecolor{impnavy}{HTML}{0B2E59}    % backgrounds of title / section slides
+\definecolor{impblue}{HTML}{1F5FAE}    % main accent: titles, progress, current section
+\definecolor{impsky}{HTML}{5AAEE8}     % light-blue accent
+\definecolor{imppale}{HTML}{DCEBF8}    % progress-bar track, soft fills
+\definecolor{impcrumb}{HTML}{3A78C2}   % breadcrumb
+\definecolor{impgrey}{HTML}{999999}    % citations, inactive sections
+\definecolor{implight}{HTML}{C9DDF2}   % light text on navy
+\definecolor{impwhite}{HTML}{F3F7FB}
+\definecolor{impgood}{HTML}{2E8B57}    % pros / aligned
+\definecolor{impbad}{HTML}{C0392B}     % cons / misaligned
+
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{structure}{fg=impblue}
+\setbeamercolor{frametitle}{fg=impblue}
+\setbeamercolor{framesubtitle}{fg=impcrumb}
+\setbeamercolor{itemize item}{fg=impblue}
+\setbeamercolor{itemize subitem}{fg=impsky}
+\setbeamercolor{enumerate item}{fg=impblue}
+\setbeamercolor{alerted text}{fg=impblue}
+\setbeamercolor{section in toc}{fg=black}
+\setbeamercolor{framecite}{fg=impgrey}
+\setbeamercolor{block title}{fg=impblue,bg=imppale}
+\setbeamercolor{block body}{fg=black,bg=imppale!40}
+
+% ----- fonts -----------------------------------------------------------------
+\setbeamerfont{frametitle}{family=\rmfamily,series=\fontseries{sb},size=\fontsize{15.3}{18}\selectfont}
+\setbeamerfont{framesubtitle}{family=\sffamily,series=\mdseries,shape=\upshape,size=\fontsize{5.7}{7}\selectfont}
+\setbeamerfont{framecite}{size=\fontsize{5.6}{6.9}\selectfont}
+\setbeamerfont{section in toc}{size=\normalsize}
+\setbeamerfont{block title}{series=\bfseries}
+\linespread{1.15}
+
+% ----- layout ----------------------------------------------------------------
+\setbeamersize{text margin left=0.44\gin, text margin right=0.44\gin}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded]
+\setlength{\parskip}{0.2\gin}
+
+\setlength{\leftmargini}{0.40\gin}
+\setlength{\leftmarginii}{0.40\gin}
+\setlength{\labelsep}{0.16\gin}
+\setbeamertemplate{itemize item}{\raisebox{0.1ex}{\scriptsize$\bullet$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.1ex}{\scriptsize$\circ$}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\addtobeamertemplate{itemize/enumerate body begin}{\setlength{\itemsep}{0.04\gin}\setlength{\parskip}{0pt}}{}
+\newcommand{\arrowitem}{\item[\raisebox{0.1ex}{\footnotesize\color{impblue}\ding{226}}]}
+
+% ----- progress bar ------------------------------------------------------------
+\setbeamertemplate{headline}{%
+  \pgfmathsetmacro{\imp@progress}%
+    {min(1,\insertframenumber/max(1,\inserttotalframenumber))}%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,0.07\gin);
+    \fill[imppale] (0,0) rectangle (\paperwidth,0.07\gin);
+    \shade[left color=impblue,right color=impsky]
+      (0,0) rectangle (\imp@progress\paperwidth,0.07\gin);
+  \end{tikzpicture}}
+
+% ----- agenda indicator (footline) ---------------------------------------------
+% Section names come from \section[short]{long}. The current section is set in
+% blue with a light-blue bar above it; the others are grey.
+\newif\ifimp@darkfoot
+\setbeamertemplate{section in head/foot}{%
+  \tikz[baseline=(t.base)]{%
+    \node[inner xsep=0.08\gin,inner ysep=0pt,font=\bfseries] (t)
+      {\ifimp@darkfoot\color{white}\else\color{impblue}\fi\insertsectionhead};
+    \fill[impsky] ([yshift=0.05\gin]t.north west) rectangle ([yshift=0.085\gin]t.north east);}}
+\setbeamertemplate{section in head/foot shaded}{%
+  \tikz[baseline=(t.base)]{%
+    \node[inner xsep=0.08\gin,inner ysep=0pt] (t)
+      {\ifimp@darkfoot\color{implight!70!impnavy}\else\color{impgrey}\fi\insertsectionhead};}}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.30\gin,dp=0pt]{footline}%
+    \fontsize{5.6}{6.5}\selectfont
+    \hspace*{0.44\gin}%
+    \raisebox{0.11\gin}{%
+      \ifnum\c@section>0\relax
+
+        \insertsectionnavigationhorizontal{0.85\paperwidth}{}{\hfill}%
+      \fi}%
+    \hfill
+    \raisebox{0.11\gin}{\ifimp@darkfoot\color{implight}\else\color{impgrey}\fi
+      \insertframenumber}%
+    \hspace*{0.44\gin}%
+  \end{beamercolorbox}}
+
+% ----- breadcrumb + frame title --------------------------------------------------
+\newcommand{\crumbsep}{ > }
+\newcommand{\impautocrumb}{%
+  \ifdefempty{\insertsectionhead}{\insertshorttitle}{%
+    \ifdefempty{\insertsubsectionhead}{%
+      \textbf{\insertsectionhead}}{%
+      \insertsectionhead\crumbsep\textbf{\insertsubsectionhead}}}}
+\setbeamertemplate{frametitle}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west,inner sep=0pt]
+      at ([xshift=0.44\gin,yshift=-0.27\gin]current page.north west)
+      {\begin{minipage}[t]{9.12\gin}\raggedright\usebeamerfont{framesubtitle}%
+        \usebeamercolor[fg]{framesubtitle}%
+        \ifdefempty{\insertframesubtitle}{\impautocrumb}{\insertframesubtitle}\par
+        {\fontsize{5}{6}\selectfont\usebeamercolor[fg]{framecite}\insertshortauthor\par}%
+        \end{minipage}};
+    \node[anchor=north west,inner sep=0pt]
+      at ([xshift=0.44\gin,yshift=-0.61\gin]current page.north west)
+      {\begin{minipage}[t]{9.12\gin}\raggedright\usebeamerfont{frametitle}%
+        \usebeamercolor[fg]{frametitle}\insertframetitle\strut\end{minipage}};
+  \end{tikzpicture}%
+  \par\vspace*{0.50\gin}}
+
+% ----- citations -----------------------------------------------------------------
+% \framecite{key[,key2]}: full references at the bottom-left, above the footer
+\newcommand{\framecite}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,inner xsep=0.44\gin,inner ysep=0pt]
+      at ([yshift=0.34\gin]current page.south west)
+      {\begin{minipage}{0.8\paperwidth}\raggedright
+        \usebeamerfont{framecite}\usebeamercolor[fg]{framecite}%
+        \setbeamercolor{bibliography entry author}{use=framecite,fg=framecite.fg}%
+        \setbeamercolor{bibliography entry title}{use=framecite,fg=framecite.fg}%
+        \setbeamercolor{bibliography entry location}{use=framecite,fg=framecite.fg}%
+        \setbeamercolor{bibliography entry note}{use=framecite,fg=framecite.fg}%
+        \def\imp@sep{}%
+        \renewcommand*{\do}[1]{\imp@sep\fullcite{##1}\def\imp@sep{\par}}%
+        \docsvlist{#1}\end{minipage}};
+  \end{tikzpicture}}
+% \smallcite{key}: (Author, year) in small grey type, e.g. next to a frame title
+\newcommand{\smallcite}[1]{{\normalsize\color{impgrey}\parencite{#1}}}
+
+% ----- bibliography -------------------------------------------------------------------
+\setbeamertemplate{bibliography item}{}
+\setbeamercolor{bibliography entry author}{fg=impblue}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=impgrey}
+\setbeamercolor{bibliography entry note}{fg=impgrey}
+\renewcommand*{\bibfont}{\fontsize{6.5}{8}\selectfont}
+\setlength{\bibitemsep}{0.3em}
+
+% ----- navy slides -------------------------------------------------------------------
+\setbeamertemplate{title page}{%
+  \vspace*{0.3\gin}\vfill
+  \centering
+  {\fontsize{32.8}{38}\selectfont\rmfamily\color{white}\inserttitle\par}
+  \vspace{0.12\gin}
+  {\color{impsky}\rule{1.2\gin}{1pt}}\par
+  \vspace{0.12\gin}
+  {\fontsize{13}{16}\selectfont\rmfamily\color{implight}\insertsubtitle\par}
+  \vspace{0.35\gin}
+  {\fontsize{12}{14}\selectfont\rmfamily\color{white}\insertauthor\par}
+  \vspace{0.05\gin}
+  {\fontsize{8}{10}\selectfont\color{implight}\insertinstitute\par}
+  \vspace{0.6\gin}\vfill}
+
+% Navy background for one frame:  {\navybg \begin{frame}...\end{frame}}
+\newcommand{\navybg}{\setbeamercolor{background canvas}{bg=impnavy}%
+  \setbeamercolor{framecite}{fg=implight}\imp@darkfoottrue}
+
+\newsavebox{\impcenterbox}
+\newcommand{\imppagecentered}[1]{%
+  \sbox{\impcenterbox}{\begin{minipage}{\textwidth}#1\end{minipage}}%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=center,inner sep=0pt] at (current page.center)
+      {\usebox{\impcenterbox}};
+  \end{tikzpicture}}
+
+% Agenda on navy: current section white + light-blue marker, the others dimmed
+\newcommand{\impnavyagenda}{%
+  {\setbeamertemplate{section in toc}{%
+     \hbox{\color{impsky}\rule[-0.3ex]{2.5pt}{1.9ex}}\hspace{0.6em}%
+     {\color{impsky}\bfseries\inserttocsectionnumber}\hspace{0.6em}%
+     \color{white}\inserttocsection}%
+   \setbeamertemplate{section in toc shaded}{%
+     \hbox{\color{impnavy}\rule[-0.3ex]{2.5pt}{1.9ex}}\hspace{0.6em}%
+     {\color{implight!60!impnavy}\inserttocsectionnumber\hspace{0.6em}%
+     \inserttocsection}}%
+   \setbeamerfont{section in toc}{size=\fontsize{10}{13}}%
+   \tableofcontents[currentsection,hideallsubsections,sectionstyle=show/shaded]}}
+
+% \sectionframe{subtitle}: number + section title + subtitle on the left,
+% agenda (current section highlighted) on the right
+\newcommand{\sectionframe}[1]{%
+  {\navybg
+  \begin{frame}
+    \imppagecentered{%
+    \begin{columns}[c,totalwidth=\textwidth]
+      \begin{column}{4.6\gin}\raggedright
+        {\fontsize{40}{40}\selectfont\rmfamily\color{impsky}\thesection\par}
+        \vspace{0.05\gin}
+        {\fontsize{24}{27}\selectfont\rmfamily\color{white}\secname\par}
+        \vspace{0.2\gin}
+        {\fontsize{11}{14}\selectfont\rmfamily\color{implight}#1\par}
+      \end{column}
+      \begin{column}{4.3\gin}\raggedright
+        {\fontsize{7}{8}\selectfont\color{impsky}\MakeUppercase{Agenda}\par}
+        \vspace{0.08\gin}
+        \impnavyagenda
+      \end{column}
+    \end{columns}}%
+  \end{frame}}}
+
+% \mainpointframe{statement}{right-hand content}
+\newcommand{\mainpointframe}[2]{%
+  {\navybg
+  \begin{frame}
+    \imppagecentered{%
+    \begin{columns}[c,totalwidth=\textwidth]
+      \begin{column}{6.1\gin}\raggedright
+        {\fontsize{20}{25}\selectfont\rmfamily\color{white}#1\par}
+      \end{column}
+      \begin{column}{3.0\gin}\raggedright\color{implight} #2\end{column}
+    \end{columns}}%
+  \end{frame}}}
+
+% ----- helpers -------------------------------------------------------------------------
+\tikzset{
+  blue box/.style={draw=impblue,line width=1.2pt,rounded corners=2pt},
+  pale box/.style={fill=imppale,draw=none,rounded corners=2pt},
+}
+\newcommand{\boxedtext}[2]{%
+  \begin{tikzpicture}[baseline]
+    \node[blue box,inner xsep=0.12\gin,inner ysep=0.08\gin]
+      {\begin{minipage}{\dimexpr#1-0.24\gin\relax}\centering #2\end{minipage}};
+  \end{tikzpicture}}
+\newcommand{\newterm}[1]{\textbf{\textcolor{impblue}{#1}}}
+\newcommand{\cmark}{\textcolor{impgood}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{impbad}{\ding{55}}}
+% \procon{pros}{cons}: two columns with green / red headings
+\newcommand{\procon}[2]{%
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{4.5\gin}
+      {\color{impgood}\bfseries\ding{51}\ Pros}\par\vspace{0.05\gin}
+      \begin{itemize}#1\end{itemize}
+    \end{column}
+    \begin{column}{4.5\gin}
+      {\color{impbad}\bfseries\ding{55}\ Cons}\par\vspace{0.05\gin}
+      \begin{itemize}#2\end{itemize}
+    \end{column}
+  \end{columns}}
+
+\endinput
