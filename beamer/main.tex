@@ -44,9 +44,9 @@
 \newcommand{\stepcell}[2]{\uncover<#1>{#2}}
 
 % \carlo{answer}: student + test -> model -> answer
-\newcommand{\carlo}[1]{\raisebox{-0.12\gin}{\includegraphics[height=0.38\gin]{\IMG/student.png}%
-    \includegraphics[height=0.38\gin]{\IMG/test.png}}\ $\to$\ 
-    \raisebox{-0.12\gin}{\includegraphics[height=0.38\gin]{\IMG/robot.png}}\ $\to$\ \textbf{#1}}
+\newcommand{\carlo}[1]{\raisebox{-0.22\gin}{\includegraphics[height=0.62\gin]{\IMG/student.png}%
+    \includegraphics[height=0.62\gin]{\IMG/test.png}}\ $\to$\ 
+    \raisebox{-0.22\gin}{\includegraphics[height=0.62\gin]{\IMG/robot.png}}\ $\to$\ {\large\textbf{#1}}}
 
 % \columnaddition: hand-written column addition (34 + 23 = 57)
 \usetikzlibrary{decorations.pathmorphing}
@@ -169,37 +169,39 @@
   \vspace{0.1\gin}
 \end{frame}
 
-\begin{frame}{Correlation vs causation: ``Carlo got a 4 and he is \dots''}
+\begin{frame}{Correlation vs causation}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{4.4\gin}
       \textbf{Corpus A} {\color{impgrey}\small Italian school, grades 1--10}\par
-      {\small\ttfamily
+      {\ttfamily
         Lucia got a 4 and she is \underline{sad}\\
         Pino got a 4 and he is \underline{sad}\\
         Paolo got a 4 and he is \underline{happy}\\
         Serena got a 4 and she is \underline{sad}}\par
+      \vspace{0.3\gin}
       \onslide<2->{\carlo{sad}}
     \end{column}
     \begin{column}{4.4\gin}
       \onslide<3->{%
         \textbf{Corpus B} {\color{impgrey}\small US school, GPA 0--4}\par
-        {\small\ttfamily
+        {\ttfamily
           John got a 4 and he is \underline{happy}\\
           Mary got a 4 and she is \underline{happy}\\
           Paul got a 4 and he is \underline{sad}\\
           Rosy got a 4 and she is \underline{happy}}\par
+        \vspace{0.3\gin}
         \carlo{happy}}
     \end{column}
   \end{columns}
-  \vspace{0.1\gin}
+  \vspace{0.25\gin}
   \onslide<4->{%
-    \begin{itemize}
-      \item The model learns $p(\textit{happy}\mid\textit{got a 4})$, never \emph{why} a 4 makes
-            someone happy or sad.
-      \item The cause (the grading system) is a latent variable the context does not specify: the
-            model silently picks the one that dominates the corpus.
-      \item At scale this is \newterm{shortcut learning} \smallcite{geirhos2020shortcut}: whatever
-            correlation predicts the training data most cheaply, wins.
+    \begin{itemize}\small
+      \item \newterm{Shortcut learning} \smallcite{geirhos2020shortcut}:
+            whatever correlation predicts the training data most cheaply, wins.
+            \begin{itemize}
+              \item[$\to$] Since the context does not specify the grading system, the model picks
+                    the one that dominates the corpus.
+            \end{itemize}
     \end{itemize}}
 \end{frame}
 
