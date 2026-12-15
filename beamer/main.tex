@@ -44,9 +44,9 @@
 \newcommand{\stepcell}[2]{\uncover<#1>{#2}}
 
 % \carlo{answer}: student + test -> model -> answer
-\newcommand{\carlo}[1]{\raisebox{-0.22\gin}{\includegraphics[height=0.62\gin]{\IMG/student.png}%
-    \includegraphics[height=0.62\gin]{\IMG/test.png}}\ $\to$\ 
-    \raisebox{-0.22\gin}{\includegraphics[height=0.62\gin]{\IMG/robot.png}}\ $\to$\ {\large\textbf{#1}}}
+\newcommand{\carlo}[1]{\raisebox{-0.3\gin}{\includegraphics[height=0.82\gin]{\IMG/student.png}%
+    \includegraphics[height=0.82\gin]{\IMG/test.png}}\ $\to$\ 
+    \raisebox{-0.3\gin}{\includegraphics[height=0.82\gin]{\IMG/robot.png}}\ $\to$\ {\Large\textbf{#1}}}
 
 % \columnaddition: hand-written column addition (34 + 23 = 57)
 \usetikzlibrary{decorations.pathmorphing}
@@ -70,10 +70,10 @@
     \node[dig,text=impblue,rotate=2] at (1.52,0.02) {7};
   \end{tikzpicture}}
 
-% chat bubbles: \userbubble{text}, \modelbubble{text}
-\newcommand{\userbubble}[1]{%
+% chat bubbles: \userbubble[width]{text}, \modelbubble[width]{text}
+\newcommand{\userbubble}[2][3.0\gin]{%
   \hfill\begin{tikzpicture}[baseline]
-    \node[fill=impgrey!18,rounded corners=6pt,inner sep=6pt,text width=3.0\gin,align=left,font=\small] (u) {#1};
+    \node[fill=impgrey!18,rounded corners=6pt,inner sep=6pt,text width=#1,align=left,font=\small] (u) {#2};
     \fill[impgrey!18] ([xshift=-10pt]u.south east) -- ++(8pt,-6pt) -- ++(-1pt,6pt) -- cycle;
   \end{tikzpicture}\par}
 \newcommand{\modelbubble}[2][3.3\gin]{%
@@ -83,6 +83,11 @@
     \node[anchor=north east,inner sep=0pt] at ([xshift=-6pt]m.south west)
       {\includegraphics[height=0.42\gin]{\IMG/robot.png}};
   \end{tikzpicture}\par}
+% \wavy{text}: wavy underline in colour "wavecol" (marks a wrong step)
+\usepackage[normalem]{ulem}
+\colorlet{wavecol}{impbad}
+\font\wavefont=lasy6
+\newcommand{\wavy}{\bgroup\markoverwith{\lower3.5pt\hbox{\wavefont\color{wavecol}\char58}}\ULon}
 \newcommand{\todo}[1]{{\color{impbad}\bfseries [TODO: #1]}}
 
 \begin{document}
@@ -132,10 +137,10 @@
     \end{column}
     \begin{column}{4.4\gin}
       \onslide<2->{%
-        Where do these numbers come from?
-        \[ \min_\theta\ -\mathbb{E}_{x\sim\mathcal{D}}\textstyle\sum_t \log p_\theta(x_t\mid x_{<t}) \]
-        is minimised by $p_\theta = p_{\mathcal{D}}$: the model reproduces \newterm{the co-occurrence
-          statistics} in the corpus.}
+      Where do these numbers come from?
+      \[ \min_\theta\ -\mathbb{E}_{x\sim\mathcal{D}}\textstyle\sum_t \log p_\theta(x_t\mid x_{<t}) \]
+      is minimised by $p_\theta = p_{\mathcal{D}}$: the model reproduces \newterm{the co-occurrence
+        statistics} in the corpus.}
     \end{column}
   \end{columns}
   \only<3->{%
@@ -184,44 +189,33 @@
   \vspace{0.1\gin}
 \end{frame}
 
-\begin{frame}{Correlation vs causation}
+\begin{frame}[c]{What can go wrong?}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.4\gin}
-      \textbf{Corpus A} {\color{impgrey}\small Italian school, grades 1--10}\par
-      {\ttfamily
+    \begin{column}{4.5\gin}
+      \large\textbf{Corpus A} {\color{impgrey}\small Italian school, grades 1--10}\par
+      {\ttfamily\fontsize{11}{16}\selectfont
         Lucia got a 4 and she is \underline{sad}\\
         Pino got a 4 and he is \underline{sad}\\
         Paolo got a 4 and he is \underline{happy}\\
-        Serena got a 4 and she is \underline{sad}}\par
-      \vspace{0.3\gin}
-      \onslide<2->{\carlo{sad}}
+        Serena got a 4 and she is \underline{sad}\par}
+      \vspace{0.35\gin}
+      \onslide<2->{\centering\carlo{sad}\par}
     \end{column}
-    \begin{column}{4.4\gin}
+    \begin{column}{4.5\gin}
       \onslide<3->{%
-        \textbf{Corpus B} {\color{impgrey}\small US school, GPA 0--4}\par
-        {\ttfamily
+        \large\textbf{Corpus B} {\color{impgrey}\small US school, GPA 0--4}\par
+        {\ttfamily\fontsize{11}{16}\selectfont
           John got a 4 and he is \underline{happy}\\
           Mary got a 4 and she is \underline{happy}\\
           Paul got a 4 and he is \underline{sad}\\
-          Rosy got a 4 and she is \underline{happy}}\par
-        \vspace{0.3\gin}
-        \carlo{happy}%
-        \only<4->{\tikz[remember picture,overlay]
-          \node[draw=impbad,fill=white,text=impbad,line width=1.4pt,rounded corners=3pt,
-            inner sep=6pt,font=\Large\bfseries,rotate=6,anchor=south east]
-          at (0.3\gin,0.8\gin) {Hallucination?};}}
+          Rosy got a 4 and she is \underline{happy}\par}
+        \vspace{0.35\gin}
+        \centering\carlo{happy}\par}
     \end{column}
   \end{columns}
-  \vspace{0.25\gin}
-  \onslide<5->{%
-    \begin{itemize}\small
-      \item \newterm{Shortcut learning} \smallcite{geirhos2020shortcut}:
-            whatever correlation predicts the training data most cheaply, wins $\to$ the model picks
-            the one that dominates the corpus.
-    \end{itemize}}
 \end{frame}
 
-\begin{frame}{Hallucination: an example}
+\begin{frame}[c]{Factuality error}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{5.5\gin}
       \userbubble{Create a coloured image of the Statue of Liberty in 1885}
@@ -241,44 +235,44 @@
     \begin{column}{3.3\gin}
       \onslide<2->{%
         \centering
-        \includegraphics[height=1.95\gin]{\IMG/statue-of-liberty.jpg}\par
+        \includegraphics[height=3.3\gin]{\IMG/statue-of-liberty.jpg}\par
         {\scriptsize\color{impgrey}Currier \& Ives print, 1885}\par}
-      \onslide<3->{%
-        \vspace{0.05\gin}\raggedright\footnotesize
-        \xmark\ modern skyline, with One World Trade Center (2014)\\
-        \xmark\ green: the copper turned green only decades later\\
-        \xmark\ in 1885 the statue was still in crates; it was dedicated in October 1886}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Factuality and hallucination}
-  \begin{itemize}
-    \item The loss rewards \newterm{plausible} text, not \newterm{true} text. They usually
-          coincide, because the corpus mostly describes facts.
-    \item With little evidence, the model still outputs the most plausible sequence:
-          right \emph{form}, made-up \emph{content}.
-    \item Technically it is not an error: there is no intrinsic mechanism to tell
-          \emph{true} from \emph{likely}.
-  \end{itemize}
-  \vfill
-  \onslide<2->{%
-    \begin{block}{Why it does not go away \smallcite{kalai2025why}}
-      {\small
-        \textbf{Pre-training}: facts seen only once (e.g.\ someone's birthday) cannot be predicted
-        better than chance.
-        \textbf{Evaluation}: benchmarks score ``I don't know'' as 0, so \emph{guessing} is the
-        optimal policy.}
-    \end{block}}
-  \vspace{0.1\gin}
+\begin{frame}[c]{Reasoning error}
+  % underlines are invisible (bubble colour) until overlay 3, so the text does not reflow
+  \only<1-2>{\colorlet{wavecol}{imppale}}%
+  \only<3->{\colorlet{wavecol}{impbad}}%
+  \centering
+  \begin{minipage}{8.6\gin}
+    \userbubble[6.7\gin]{A man and a sheep are on the bank of a river. They have a boat with room
+      for one man and one animal. How do they get to the other side?}
+    \vspace{0.02\gin}
+    \onslide<2->{%
+      \modelbubble[7.6\gin]{\linespread{1}\selectfont
+        A classic logic problem! The solution is as follows:
+        \begin{enumerate}\small\linespread{1}\selectfont\setlength{\itemsep}{0pt}
+          \item The man takes the sheep across the river and leaves it on the opposite bank.
+          \item \wavy{The man goes back, alone,} to the starting bank.
+          \item As there are no other animals to carry, the man can now \wavy{leave the boat on
+                  the other side of the river}.
+        \end{enumerate}
+        This way, the man and the sheep have managed to get across the river, respecting the
+        rules of the boat (one man and one animal at a time). \wavy{No further steps are
+          needed.}\par}
+      \vspace{-0.28\gin}
+      \hspace*{0.6\gin}{\tiny\color{impgrey}Llama 4, translated from Italian. Example from
+        D.~D'Ascenzo, \emph{Ricordare non \`e capire}, 2026}}
+  \end{minipage}
 \end{frame}
 
-\begin{frame}{Bias}
-  \begin{columns}[T,totalwidth=\textwidth]
+\begin{frame}[c]{Bias}
+  \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.6\gin}
-      \textbf{Gendered machine translation}\par\vspace{0.05\gin}
-      {\small
-        \renewcommand{\arraystretch}{1.1}
+      {\large\textbf{Gendered machine translation}}\par\vspace{0.05\gin}
+      {\renewcommand{\arraystretch}{1.35}
         \begin{tabular}{@{}ll@{}}
           \toprule
           \textbf{English} {\color{impgrey}(no gender)} & \textbf{Italian} {\color{impgrey}(must choose)}     \\ \midrule
@@ -287,30 +281,55 @@
           the nurse                                     & \textbf{l'}infermier\textbf{a}                      \\
           the cleaner                                   & \textbf{la} donn\textbf{a} delle pulizie            \\
           \bottomrule
-        \end{tabular}}
+        \end{tabular}}\par\vspace{0.05\gin}
+      {\scriptsize\color{impgrey}\textcite{stanovsky2019evaluating}}
     \end{column}
     \begin{column}{4.3\gin}
-      \begin{itemize}
-        \item Same mechanism as Carlo, on a \emph{sensitive} attribute.
-        \item Italian forces a choice; the model takes the majority one in the corpus.
+      \begin{itemize}\large
         \item The corpus reflects \emph{historical} imbalances, not a neutral reality.
       \end{itemize}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Hallucination}
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      err/.style={fill=white,draw=impblue,line width=0.9pt,rounded corners=3pt,align=center,
+          text width=2.1\gin,minimum height=0.8\gin,inner sep=0.05\gin,font=\normalsize}]
+    % container: bias crosses its right border, because a biased output is not always false
+    \draw[fill=imppale,draw=impblue,line width=1.2pt,rounded corners=6pt] (0,0) rectangle (6.55,1.55);
+    \node[anchor=north west,inner sep=0pt] at (0.18,1.42)
+    {\newterm{Hallucination}: \emph{plausible}, but not \emph{true}};
+    \node[err] at (1.35,0.58) {\textbf{Factuality error}};
+    \node[err] at (3.85,0.58) {\textbf{Reasoning error}};
+    \node[err] at (6.55,0.58) {\textbf{Bias}};
+    % shared mechanism
+    \node[fill=impnavy,text=white,rounded corners=3pt,minimum width=7.7\gin,minimum height=0.4\gin,
+      inner sep=0pt,font=\small,anchor=north west] at (0,-0.12)
+    {The loss rewards \textbf{likely} text};
+    \node[anchor=north,inner sep=0pt] at (3.85,-0.64)
+    {$\displaystyle\min_\theta\ -\mathbb{E}_{x\sim\mathcal{D}}\textstyle\sum_t \log p_\theta(x_t\mid x_{<t})$};
+  \end{tikzpicture}\par
   \vfill
   \onslide<2->{%
-    \begin{columns}[c,totalwidth=\textwidth]
-      \begin{column}{3.6\gin}
-        \includegraphics[width=3.1\gin]{\IMG/forbes-mortgage.png}\par
-        {\scriptsize\color{impgrey}\textcite{hale2021ai}}
-      \end{column}
-      \begin{column}{5.3\gin}
-        \boxedtext{5.2\gin}{\small When such models make decisions, this becomes discrimination nobody
-          asked for, e.g.\ COMPAS recidivism scores wrongly flagged Black defendants as high-risk
-          almost twice as often \smallcite{angwin2016machine}.}
-      \end{column}
-    \end{columns}}
-  \vspace{0.1\gin}
+    \centering\boxedtext{8.6\gin}{\newterm{Shortcut learning} \smallcite{geirhos2020shortcut}:
+      whatever correlation predicts the training data most cheaply, wins.}\par}
+  \vspace{0.15\gin}
+\end{frame}
+
+\begin{frame}[c]{Correlation vs causation}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{5.2\gin}
+      \Large\raggedright
+      Models learn \newterm{correlations}, which are \textbf{not always} cause-and-effect
+      relationships.
+    \end{column}
+    \begin{column}{3.6\gin}
+      \centering
+      \includegraphics[width=3.2\gin]{\IMG/seagull-correlation.png}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \subsection{Post-training}
@@ -410,7 +429,7 @@
 
 \subsection{Takeaway}
 
-\begin{frame}{Learning from data: a double-edged sword}
+\begin{frame}[c]{Learning from data: a double-edged sword}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{6.1\gin}
       Learning from examples lets us build systems we could never program by hand\dots
@@ -484,7 +503,7 @@
     \end{enumerate}}
 \end{frame}
 
-\begin{frame}{The artificial maths student}
+\begin{frame}[c]{The artificial maths student}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.5\gin}
       Train a model to solve maths problems:
@@ -503,7 +522,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Two ways to get high grades without knowing maths}
+\begin{frame}[c]{Two ways to get high grades without knowing maths}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{3.3\gin}
       \textbf{The cheater}\par
@@ -584,7 +603,7 @@
 
 \subsection{Inner and outer alignment}
 
-\begin{frame}{Outer vs inner alignment}
+\begin{frame}[c]{Outer vs inner alignment}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.4\gin}
       Two sub-problems \smallcite{hubinger2019risks}:
@@ -821,7 +840,7 @@
 % =============================================================================
 \sectionframe{Understand, train, control}
 
-\begin{frame}{Three families of approaches}
+\begin{frame}[c]{Three families of approaches}
   \vspace{0.1\gin}
   \centering
   \begin{tikzpicture}[node distance=0.4\gin,
