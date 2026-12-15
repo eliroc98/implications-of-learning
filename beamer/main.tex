@@ -57,17 +57,25 @@
 \end{frame}}
 
 \begin{frame}{Agenda}
-  \vspace{0.3\gin}
-  {\setbeamertemplate{section in toc}{%
-     {\color{impblue}\fontsize{22}{24}\selectfont\rmfamily\inserttocsectionnumber}\par
-     \vspace{0.05\gin}{\bfseries\inserttocsection}\par\vspace{0.1\gin}}%
-   \setbeamertemplate{subsection in toc}{%
-     {\color{impgrey}\small\inserttocsubsection}\par}%
-   \begin{columns}[T,totalwidth=\textwidth]
-     \begin{column}{2.9\gin}\tableofcontents[sections={1}]\end{column}
-     \begin{column}{2.9\gin}\tableofcontents[sections={2}]\end{column}
-     \begin{column}{2.9\gin}\tableofcontents[sections={3}]\end{column}
-   \end{columns}}
+  \vfill
+  \centering
+  \begin{tikzpicture}[
+      part/.style={pale box,inner sep=0.14\gin,anchor=center},
+      flow/.style={-{Stealth},impblue,line width=1.2pt},
+      why/.style={font=\scriptsize\itshape,text=impgrey,align=center,text width=0.85\gin}]
+    \foreach \i/\x/\t/\d in {
+        1/0/Implications of learning/{correlations, not causes},
+        2/3.45/The alignment problem/{specified $\neq$ intended},
+        3/6.9/Approaches/{understand, train, control}}{
+      \node[part] (p\i) at (\x\gin,0) {%
+        \parbox[t][1.4\gin][t]{2.2\gin}{\raggedright
+          {\color{impblue}\rmfamily\fontsize{24}{26}\selectfont\i}\par\vspace{0.06\gin}
+          {\bfseries\t}\par\vspace{0.06\gin}
+          {\small\color{impnavy!80}\d}}};}
+    \draw[flow] (p1.east) -- node[why,above=3pt] {we lose control over the strategy} (p2.west);
+    \draw[flow] (p2.east) -- node[why,above=3pt] {what can we do?} (p3.west);
+  \end{tikzpicture}\par
+  \vfill
 \end{frame}
 
 % =============================================================================
