@@ -70,6 +70,21 @@
     \node[dig,text=impblue,rotate=2] at (1.52,0.02) {7};
   \end{tikzpicture}}
 
+% chat bubbles: \userbubble{text}, \modelbubble{text}
+\newcommand{\userbubble}[1]{%
+  \hfill\begin{tikzpicture}[baseline]
+    \node[fill=impgrey!18,rounded corners=6pt,inner sep=6pt,text width=3.0\gin,align=left,font=\small] (u) {#1};
+    \fill[impgrey!18] ([xshift=-10pt]u.south east) -- ++(8pt,-6pt) -- ++(-1pt,6pt) -- cycle;
+  \end{tikzpicture}\par}
+\newcommand{\modelbubble}[2][3.3\gin]{%
+  \begin{tikzpicture}[baseline]
+    \node[fill=imppale,rounded corners=6pt,inner sep=6pt,text width=#1,align=left,font=\small] (m) {#2};
+    \fill[imppale] ([xshift=10pt]m.south west) -- ++(-8pt,-6pt) -- ++(1pt,6pt) -- cycle;
+    \node[anchor=north east,inner sep=0pt] at ([xshift=-6pt]m.south west)
+      {\includegraphics[height=0.42\gin]{\IMG/robot.png}};
+  \end{tikzpicture}\par}
+\newcommand{\todo}[1]{{\color{impbad}\bfseries [TODO: #1]}}
+
 \begin{document}
 
 % -----------------------------------------------------------------------------
@@ -190,41 +205,63 @@
           Paul got a 4 and he is \underline{sad}\\
           Rosy got a 4 and she is \underline{happy}}\par
         \vspace{0.3\gin}
-        \carlo{happy}}
+        \carlo{happy}%
+        \only<4->{\tikz[remember picture,overlay]
+          \node[draw=impbad,fill=white,text=impbad,line width=1.4pt,rounded corners=3pt,
+            inner sep=6pt,font=\Large\bfseries,rotate=6,anchor=south east]
+          at (0.3\gin,0.8\gin) {Hallucination?};}}
     \end{column}
   \end{columns}
   \vspace{0.25\gin}
-  \onslide<4->{%
+  \onslide<5->{%
     \begin{itemize}\small
       \item \newterm{Shortcut learning} \smallcite{geirhos2020shortcut}:
-            whatever correlation predicts the training data most cheaply, wins.
-            \begin{itemize}
-              \item[$\to$] Since the context does not specify the grading system, the model picks
-                    the one that dominates the corpus.
-            \end{itemize}
+            whatever correlation predicts the training data most cheaply, wins $\to$ the model picks
+            the one that dominates the corpus.
     \end{itemize}}
 \end{frame}
 
-\begin{frame}{Factuality and hallucination}
+\begin{frame}{Hallucination: an example}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.3\gin}
-      {\small\usr{Give me a reference on sycophancy in Italian LLMs.}\\
-        \mdl{Rossi, M., \& Bianchi, L. (2023). \textit{Compiacenza nei modelli linguistici
-            italiani}. Proceedings of CLiC-it, 112--119.}}\par
-      {\scriptsize\color{impgrey}(invented for this slide: realistic authors, venue, pages; the
-        paper does not exist)}
+    \begin{column}{5.5\gin}
+      \userbubble{Create a coloured image of the Statue of Liberty in 1885}
+      \vspace{0.08\gin}
+      \hspace*{0.5\gin}\modelbubble[4.3\gin]{%
+        \begin{minipage}[c]{2.0\gin}
+          \includegraphics[width=\linewidth]{\IMG/chatgpt-statue-1885.png}
+        \end{minipage}\hfill
+        \begin{minipage}[c]{2.15\gin}\raggedright\footnotesize
+          Here is the colored image of the Statue of Liberty as it would have looked in 1885.
+          Let me know if you'd like any adjustments or further details!
+        \end{minipage}}
+      \vspace{0.02\gin}
+      {\tiny\color{impgrey}ChatGPT, 16 January 2025,
+        \url{https://chatgpt.com/share/67890474-58e4-8012-b5e8-0a181c5fe90d}}
     \end{column}
-    \begin{column}{4.6\gin}
-      \begin{itemize}
-        \item The loss rewards \newterm{plausible} text, not \newterm{true} text. They usually
-              coincide, because the corpus mostly describes facts.
-        \item With little evidence, the model still outputs the most plausible sequence:
-              right \emph{form}, made-up \emph{content}.
-        \item Technically it is not an error: there is no intrinsic mechanism to tell
-              \emph{true} from \emph{likely}.
-      \end{itemize}
+    \begin{column}{3.3\gin}
+      \onslide<2->{%
+        \centering
+        \includegraphics[height=1.95\gin]{\IMG/statue-of-liberty.jpg}\par
+        {\scriptsize\color{impgrey}Currier \& Ives print, 1885}\par}
+      \onslide<3->{%
+        \vspace{0.05\gin}\raggedright\footnotesize
+        \xmark\ modern skyline, with One World Trade Center (2014)\\
+        \xmark\ green: the copper turned green only decades later\\
+        \xmark\ in 1885 the statue was still in crates; it was dedicated in October 1886}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Factuality and hallucination}
+  \begin{itemize}
+    \item The loss rewards \newterm{plausible} text, not \newterm{true} text. They usually
+          coincide, because the corpus mostly describes facts.
+    \item With little evidence, the model still outputs the most plausible sequence:
+          right \emph{form}, made-up \emph{content}.
+    \item Technically it is not an error: there is no intrinsic mechanism to tell
+          \emph{true} from \emph{likely}.
+  \end{itemize}
+  \vfill
   \onslide<2->{%
     \begin{block}{Why it does not go away \smallcite{kalai2025why}}
       {\small
@@ -233,6 +270,7 @@
         \textbf{Evaluation}: benchmarks score ``I don't know'' as 0, so \emph{guessing} is the
         optimal policy.}
     \end{block}}
+  \vspace{0.1\gin}
 \end{frame}
 
 \begin{frame}{Bias}
