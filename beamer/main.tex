@@ -1377,6 +1377,13 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
   \vfill
 \end{frame}
 
+% approach markers for the second version of the slide
+\newcommand{\approachtag}[3]{\smash{\tikz[baseline=(t.base)]\node[fill=#2,text=#3,rounded corners=2pt,
+  inner xsep=4pt,inner ysep=2pt,font=\footnotesize\bfseries] (t) {\strut #1};}}
+\newcommand{\understand}{\approachtag{understand}{impblue}{white}}
+\newcommand{\train}{\approachtag{train}{imprew}{impnavy}}
+\newcommand{\control}{\approachtag{control}{impnavy}{white}}
+
 \begin{frame}{The road ahead}
   OpenAI's fixes \smallcite{openai2026huggingface}
   \begin{itemize}
@@ -1387,8 +1394,20 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
   \end{itemize}
   \onslide<2->{%
     \vfill
-    \centering\boxedtext{8.4\gin}{These are exactly the three families of solutions we
-      look at next:\\ \textbf{understand}, \textbf{train}, \textbf{control}.}\par}
+    \centering\boxedtext{8.4\gin}{These are \textbf{approaches to solving the alignment problem}.}\par}
+  \vspace{0.1\gin}
+\end{frame}
+
+\begin{frame}{The road ahead}
+  OpenAI's fixes \smallcite{openai2026huggingface}
+  \begin{itemize}
+    \item more isolated sandboxes, restricted internet access;~\control
+    \item much more compute for chain-of-thought monitoring;~\understand~\control
+    \item stricter alignment requirements at every stage of a model's lifecycle;~\train
+    \item tighter control of model weights.~\control
+  \end{itemize}
+  \vfill
+  {\centering\boxedtext{8.4\gin}{These are \textbf{approaches to solving the alignment problem}.}\par}
   \vspace{0.1\gin}
 \end{frame}
 
