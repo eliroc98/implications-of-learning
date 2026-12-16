@@ -49,7 +49,7 @@
     \raisebox{-0.3\gin}{\includegraphics[height=0.82\gin]{\IMG/robot.png}}\ $\to$\ {\Large\textbf{#1}}}
 
 % \columnaddition: hand-written column addition (34 + 23 = 57)
-\usetikzlibrary{decorations.pathmorphing}
+\usetikzlibrary{decorations.pathmorphing,shapes.symbols}
 \newcommand{\hand}{\fontfamily{ComicNeue-TLF}\selectfont}
 \newcommand{\columnaddition}{%
   \begin{tikzpicture}[x=0.52\gin,y=0.5\gin,
@@ -576,24 +576,43 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \vspace{0.15\gin}
 \end{frame}
 
-\begin{frame}{Expectations vs capabilities}
-  Users see an ``assistant'' that knows and understands, but the model has no access to what is
-  not in its context: the user's situation, what happened after the knowledge cut-off.
-  \vfill
-  \begin{center}
-    \begin{minipage}{7.6\gin}
-      \userbubble[5.65\gin]{\large Is it safe for me to take ibuprofen?}
-      \vspace{0.12\gin}
-      \modelbubble[5.6\gin]{\large\raggedright Yes, ibuprofen is safe for most adults\dots}
-      \par\vspace{0.08\gin}
-      {\small\color{impgrey}The user never said they have a stomach ulcer, and the model did not
-        ask.}
-    \end{minipage}
-  \end{center}
-  \vfill
-  \onslide<2->{\centering\boxedtext{8.6\gin}{The more human-like the interface, the wider the gap
-      between what users expect and what the training objective guarantees.}\par}
-  \vspace{0.05\gin}
+% Say: chatting feels human -> we expect what we expect from humans -> or even perfection,
+% "because it is a machine".
+\begin{frame}[c]{Expectations vs capabilities}
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      pic/.style={inner sep=0pt},
+      chat/.style={rounded corners=6pt,inner sep=6pt,align=left,font=\small},
+      thought/.style={cloud,cloud puffs=13,cloud ignores aspect,draw=impblue,line width=1.2pt,
+          fill=white,minimum width=3.2\gin,minimum height=1.85\gin},
+      puff/.style={draw=impblue,line width=1pt,fill=white}]
+    % the chat
+    \node[pic] at (0,0) {\includegraphics[height=1.15\gin]{\IMG/robot.png}};
+    \node[pic] at (4.15,0) {\includegraphics[height=1.15\gin]{\IMG/student.png}};
+    \node[chat,fill=impgrey!18,anchor=east]  (u) at (3.4,0.45) {I had a bad day\dots};
+    \fill[impgrey!18] ([yshift=3pt]u.east) -- ++(7pt,-5pt) -- ++(-7pt,-2pt) -- cycle;
+    \node[chat,fill=imppale,anchor=west] (m) at (0.75,-0.4) {Oh no! Want to\\ talk about it?};
+    \fill[imppale] ([yshift=3pt]m.west) -- ++(-7pt,-5pt) -- ++(7pt,-2pt) -- cycle;
+    % expectation 1: a human
+    \onslide<2->{
+      \draw[puff] (4.85,0.5) circle (0.06) (5.08,0.68) circle (0.09);
+      \node[thought] at (6.75,1.1) {};
+      \node[pic] at (6.1,1.2) {\includegraphics[height=0.75\gin]{\IMG/robot.png}};
+      \node[font=\Large\bfseries,text=impblue] at (6.75,1.2) {$=$};
+      \node[pic] at (7.4,1.2) {\includegraphics[height=0.75\gin]{\IMG/student.png}};
+      \node[font=\small\bfseries,text=impblue] at (6.75,0.62) {like a human};
+    }
+    % expectation 2: a perfect machine
+    \onslide<3->{
+      \draw[puff] (4.85,-0.5) circle (0.06) (5.08,-0.68) circle (0.09);
+      \node[thought] at (6.75,-1.1) {};
+      \draw[draw=orange!60!yellow,line width=2pt] (6.75,-0.5) ellipse (0.27 and 0.07);
+      \node[pic] at (6.75,-1.0) {\includegraphics[height=0.75\gin]{\IMG/robot.png}};
+      \node[font=\Large] at (6.05,-1.0) {\cmark};
+      \node[font=\Large] at (7.45,-1.0) {\cmark};
+      \node[font=\small\bfseries,text=impblue] at (6.75,-1.58) {never wrong};
+    }
+  \end{tikzpicture}\par
 \end{frame}
 
 \subsection{Takeaway}
