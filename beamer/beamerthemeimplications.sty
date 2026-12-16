@@ -138,7 +138,10 @@
   \ifdefempty{\insertsectionhead}{\insertshorttitle}{%
     \ifdefempty{\insertsubsectionhead}{%
       \textbf{\insertsectionhead}}{%
-      \insertsectionhead\crumbsep\textbf{\insertsubsectionhead}}}}
+      \ifdefempty{\insertsubsubsectionhead}{%
+        \insertsectionhead\crumbsep\textbf{\insertsubsectionhead}}{%
+        \insertsectionhead\crumbsep\insertsubsectionhead\crumbsep
+        \textbf{\insertsubsubsectionhead}}}}}
 \setbeamertemplate{frametitle}{%
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=north west,inner sep=0pt]
