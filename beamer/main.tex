@@ -496,57 +496,38 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \end{tikzpicture}\par
 \end{frame}
 
-\subsubsection{Learned reward}
-
-\begin{frame}{What post-training changes, and what it does not}
-  \[ \max_\theta\ \mathbb{E}_{y\sim\pi_\theta(\cdot\mid x)}\big[r_\phi(x,y)\big]
-    \;-\;\beta\,\mathrm{KL}\big(\pi_\theta\,\|\,\pi_{\text{SFT}}\big) \]
-  \vspace{-0.15\gin}
-  \begin{itemize}
-    \item The KL term keeps $\pi_\theta$ close to $\pi_{\text{SFT}}$, itself close to the
-          pre-trained model: post-training \emph{reshapes} the distribution, it does not
-          replace it. Shortcuts, hallucinations and biases are still there.
-    \item<2-> And we added a \emph{new} learned proxy, $r_\phi$, trained on what annotators
-          \emph{prefer}; PPO then pushes the policy towards whatever $r_\phi$ over-rates.
-  \end{itemize}
-  \onslide<3->{%
-    \vfill
-    \centering
-    \begin{tikzpicture}[node distance=0.28\gin,
-        b/.style={pale box,inner sep=0.07\gin,font=\small,align=center,minimum height=0.55\gin,
-            text width=1.75\gin}]
-      \node[b] (int) {what we\\ \emph{intend}};
-      \node[b,right=of int] (pref) {what annotators\\ \emph{prefer}};
-      \node[b,right=of pref] (rm) {what $r_\phi$\\ \emph{scores high}};
-      \node[b,right=of rm] (pol) {what $\pi_\theta$\\ \emph{does}};
-      \foreach \a/\b in {int/pref,pref/rm,rm/pol}
-      \draw[-{Stealth},impblue,line width=1pt] (\a) -- (\b);
-    \end{tikzpicture}\par
-    {\small\color{impgrey}every arrow is a lossy approximation}\par}
-  \vspace{0.1\gin}
-\end{frame}
+\subsubsection{What changes}
 
 % The heatmaps come from code/weight-changes (plot.py writes images/weight-changes.tex).
 % Until that file exists, empty placeholder grids are shown.
-\begin{frame}[c]{Which weights really change?}
+\begin{frame}{What post-training changes, and what it does not}
   \centering
   \IfFileExists{images/weight-changes.tex}{\input{images/weight-changes}}{%
     \begin{tikzpicture}[x=\gin,y=\gin,every node/.style={inner sep=1pt}]
       \foreach \c [count=\i from 0] in {Q,K,V,attn out,MLP in,MLP out,LayerNorm}
-        \node[anchor=east,font=\scriptsize] at (1.0,{-0.3*(\i+0.5)}) {\c};
+      \node[anchor=east,font=\scriptsize] at (1.0,{-0.2*(\i+0.5)}) {\c};
       \foreach \t [count=\p from 0] in {SFT $-$ base,RL $-$ SFT,RL $-$ base}{
-        \begin{scope}[shift={(1.05+2.72*\p,0)}]
-          \node[anchor=south,font=\small\bfseries] at (1.24,0.08) {\t};
-          \draw[impgrey!40,line width=0.3pt,xstep=0.155,ystep=0.3] (0,-2.1) grid (2.48,0);
-          \draw[impgrey!60,line width=0.5pt] (0,-2.1) rectangle (2.48,0);
-          \node[fill=white,font=\small\bfseries,text=impbad,inner sep=3pt] at (1.24,-1.05) {placeholder};
-          \node[anchor=north,font=\scriptsize] at (1.24,-2.18) {layer};
-        \end{scope}}
+          \begin{scope}[shift={(1.05+2.72*\p,0)}]
+            \node[anchor=south,font=\small\bfseries] at (1.24,0.05) {\t};
+            \draw[impgrey!40,line width=0.3pt,xstep=0.155,ystep=0.2] (0,-1.4) grid (2.48,0);
+            \draw[impgrey!60,line width=0.5pt] (0,-1.4) rectangle (2.48,0);
+            \node[fill=white,font=\small\bfseries,text=impbad,inner sep=3pt] at (1.24,-0.7) {placeholder};
+            \node[anchor=north,font=\scriptsize] at (1.24,-1.43) {layer};
+          \end{scope}}
     \end{tikzpicture}}\par
-  \vspace{0.15\gin}
-  {\small Size of the weight change at each stage, by component and layer.\par}
   {\scriptsize\color{impgrey}Pythia-1B trained to summarise Reddit posts (SFT, then PPO);
     checkpoints from \textcite{huang2024nplus}\par}
+  \begin{itemize}
+    \item<2-> The KL term keeps $\pi_\theta$ close to $\pi_{\text{SFT}}$, itself close to the
+          pre-trained model.
+          \begin{itemize}
+            \item Pre-training failure modes (shortcuts, hallucinations, biases) might still be there.
+          \end{itemize}
+  \end{itemize}
+  \vfill
+  \onslide<3->{\small\boxedtext{8.8\gin}{The change is quite focused: post-training \newterm{reshapes} the
+      distribution, it does not replace it.}\par}
+  \vspace{0.1\gin}
 \end{frame}
 
 \subsubsection{Failure modes}
@@ -1394,11 +1375,11 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
         \node[text=impgrey] at (2.0,0) {$r_i$};
         \node[text=impgrey] at (2.55,0) {$A_i$};
         \foreach \a/\rw/\ad/\c [count=\i] in
-        {57/1/+1/impgood,47/0/-1/impbad,57/1/+1/impgood,56/0/-1/impbad}{
-          \node[ans] (a\i) at (1.25,{0.05-0.44*\i}) {\a};
-          \draw[ar,line width=0.8pt] (p.east) -- (a\i.west);
-          \node at (2.0,{0.05-0.44*\i}) {\rw};
-          \node[text=\c] at (2.55,{0.05-0.44*\i}) {$\mathbf{\ad}$};}
+          {57/1/+1/impgood,47/0/-1/impbad,57/1/+1/impgood,56/0/-1/impbad}{
+            \node[ans] (a\i) at (1.25,{0.05-0.44*\i}) {\a};
+            \draw[ar,line width=0.8pt] (p.east) -- (a\i.west);
+            \node at (2.0,{0.05-0.44*\i}) {\rw};
+            \node[text=\c] at (2.55,{0.05-0.44*\i}) {$\mathbf{\ad}$};}
         \node[text=impgrey] at (1.6,-2.1) {mean $0.5$, std $0.5$};
       \end{tikzpicture}
     \end{column}

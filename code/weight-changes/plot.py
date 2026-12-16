@@ -7,7 +7,7 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[2] / "beamer" / "images" / "weight-changes.tex"
 TITLES = {"sft-base": r"SFT $-$ base", "ppo-sft": r"RL $-$ SFT", "ppo-base": r"RL $-$ base"}
-CW, CH, X0, STEP = 0.155, 0.3, 1.05, 2.72  # cell width/height, first panel, panel step (in \gin)
+CW, CH, X0, STEP = 0.155, 0.175, 1.05, 2.72  # cell width/height, first panel, panel step (in \gin)
 
 
 def main():
@@ -32,9 +32,9 @@ def main():
         tex.append(rf"\draw[impgrey!60,line width=0.3pt] ({x:.3f},0) rectangle ({x + w:.3f},{bottom:.3f});")
         for l in (0, n_layers // 2, n_layers - 1):
             tex.append(rf"\node[anchor=north,font=\tiny,text=impgrey] at ({x + (l + 0.5) * CW:.3f},{bottom - 0.03:.3f}) {{{l}}};")
-        tex.append(rf"\node[anchor=north,font=\scriptsize] at ({x + w / 2:.3f},{bottom - 0.18:.3f}) {{layer}};")
+        tex.append(rf"\node[anchor=north,font=\scriptsize] at ({x + w / 2:.3f},{bottom - 0.14:.3f}) {{layer}};")
     # colour scale
-    xa, xb, y = X0 + STEP, X0 + STEP + CW * n_layers, bottom - 0.6
+    xa, xb, y = X0 + STEP, X0 + STEP + CW * n_layers, bottom - 0.38
     tex += [rf"\shade[left color=white,right color=impnavy] ({xa:.3f},{y:.3f}) rectangle ({xb:.3f},{y - 0.12:.3f});",
             rf"\draw[impgrey!60,line width=0.3pt] ({xa:.3f},{y:.3f}) rectangle ({xb:.3f},{y - 0.12:.3f});",
             rf"\node[anchor=east,font=\scriptsize] at ({xa - 0.05:.3f},{y - 0.06:.3f}) {{change, \% of base weights: 0}};",
