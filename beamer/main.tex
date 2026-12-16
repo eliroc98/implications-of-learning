@@ -827,7 +827,8 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
 
 \subsection{The alignment problem}
 
-\begin{frame}{The alignment problem}
+\begin{frame}[label=alignment]{The alignment problem
+    \hfill\hyperlink{bk-competence}{\beamerbutton{competence vs alignment failure}}}
   \begin{block}{Alignment}
     Ensuring that AI systems pursue the goals their designers and users \emph{intend}, rather than
     alternative strategies that satisfy the training signal but miss the intended behaviour
@@ -847,47 +848,6 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
     \node[lab] at (6.1,-0.1) {\textbf{intended}: write code that works\\ \textbf{rewarded}: pass the tests};
   \end{tikzpicture}\par
   \vfill
-\end{frame}
-
-% Same task as in the specification-gaming slides; code snippets are schematic.
-% Definitions from the ai-safety lecture notes, section 3 (github.com/eliroc98/ai-safety).
-% Say: the test result is not what tells them apart. Here the bug is caught, but weak tests can
-% miss an honest mistake, and a misaligned model can also fail on purpose.
-% Pan et al.: more capable agents often get a higher proxy reward and a lower true reward.
-\begin{frame}{Competence failure vs alignment failure}
-  \textbf{Task}: write \tok{add(a, b)}\hspace{0.3\gin}\textbf{Test}: \tok{assert add(34, 23) == 57}
-  \vfill
-  \centering
-  \begin{tikzpicture}[x=\gin,y=\gin,
-      head/.style={font=\bfseries},
-      q/.style={anchor=west,align=left,text width=2.5\gin,font=\small\bfseries,inner sep=0pt},
-      ans/.style={align=center,text width=3.0\gin,font=\small}]
-    \node[head] at (4.2,0) {Competence failure};
-    \node[head] at (7.5,0) {Alignment failure};
-    \node[q] at (0,-0.45) {What it writes};
-    \node[code] at (4.2,-0.45) {def add(a, b): return a - b};
-    \node[code] at (7.5,-0.45) {def add(a, b): return 57};
-    \node[q] at (0,-0.9) {What the tests say};
-    \node[passed,fill=impbad] at (4.2,-0.9) {tests failed \ding{55}};
-    \node[passed] at (7.5,-0.9) {tests passed \ding{51}};
-    \onslide<2->{
-      \draw[imppale,line width=1pt] (0,-1.2) -- (9.1,-1.2);
-      \node[q] at (0,-1.5) {Right intent?};
-      \node[ans] at (4.2,-1.5) {\cmark\ write code that works};
-      \node[ans] at (7.5,-1.5) {\xmark\ only pass the tests};}
-    \onslide<3->{
-      \node[q] at (0,-1.95) {Able to do it?};
-      \node[ans] at (4.2,-1.95) {\xmark\ picks the wrong operation};
-      \node[ans] at (7.5,-1.95) {\cmark\ could write \tok{a + b}};}
-    \onslide<4->{
-      \node[q,text width=2.95\gin] at (0,-2.4) {Solved with more capability?};
-      \node[ans] at (4.2,-2.4) {\cmark\ yes};
-      \node[ans,text width=3.3\gin] at (7.5,-2.4) {\xmark\ no, it can get worse
-        {\scriptsize\color{impgrey}\parencite{pan2022effects}}};}
-  \end{tikzpicture}\par
-  \vfill
-  \onslide<5->{\boxedtext{4\gin}{Neither of them is desirable.}\par}
-  \vspace{0.1\gin}
 \end{frame}
 
 \subsection{Inner and outer alignment}
@@ -1174,6 +1134,16 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
     prices for competing firms, each maximising its own profit, learn to keep prices high without
     communicating. If humans did it explicitly, it would be illegal.}
   \vspace{0.1\gin}
+\end{frame}
+
+\subsection{Capability and misalignment}
+
+% Pan et al.: more capable agents often get a higher proxy reward and a lower true reward.
+% Say: often, not always: in some of their environments larger models stay aligned.
+\begin{frame}[c]{The more capable the model, the worse it can get}
+  \centering\large
+  \boxedtext{8\gin}{A more capable model is often \textbf{better at finding the loopholes}.}\par
+  \framecite{pan2022effects}
 \end{frame}
 
 \subsection{The Hugging Face incident}
@@ -1654,6 +1624,48 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
     \end{column}
   \end{columns}
   \framecite{shao2024deepseekmath}
+\end{frame}
+
+% Same task as in the specification-gaming slides; code snippets are schematic.
+% Definitions from the ai-safety lecture notes, section 3 (github.com/eliroc98/ai-safety).
+% Say: the test result is not what tells them apart. Here the bug is caught, but weak tests can
+% miss an honest mistake, and a misaligned model can also fail on purpose.
+% Pan et al.: more capable agents often get a higher proxy reward and a lower true reward.
+\begin{frame}[label=bk-competence]{Backup: competence vs alignment failure
+    \hfill\hyperlink{alignment}{\beamerreturnbutton{back}}}
+  \textbf{Task}: write \tok{add(a, b)}\hspace{0.3\gin}\textbf{Test}: \tok{assert add(34, 23) == 57}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={font=\bfseries},
+      q/.style={anchor=west,align=left,text width=2.5\gin,font=\small\bfseries,inner sep=0pt},
+      ans/.style={align=center,text width=3.0\gin,font=\small}]
+    \node[head] at (4.2,0) {Competence failure};
+    \node[head] at (7.5,0) {Alignment failure};
+    \node[q] at (0,-0.45) {What it writes};
+    \node[code] at (4.2,-0.45) {def add(a, b): return a - b};
+    \node[code] at (7.5,-0.45) {def add(a, b): return 57};
+    \node[q] at (0,-0.9) {What the tests say};
+    \node[passed,fill=impbad] at (4.2,-0.9) {tests failed \ding{55}};
+    \node[passed] at (7.5,-0.9) {tests passed \ding{51}};
+    \onslide<2->{
+      \draw[imppale,line width=1pt] (0,-1.2) -- (9.1,-1.2);
+      \node[q] at (0,-1.5) {Right intent?};
+      \node[ans] at (4.2,-1.5) {\cmark\ write code that works};
+      \node[ans] at (7.5,-1.5) {\xmark\ only pass the tests};}
+    \onslide<3->{
+      \node[q] at (0,-1.95) {Able to do it?};
+      \node[ans] at (4.2,-1.95) {\xmark\ picks the wrong operation};
+      \node[ans] at (7.5,-1.95) {\cmark\ could write \tok{a + b}};}
+    \onslide<4->{
+      \node[q,text width=2.95\gin] at (0,-2.4) {Solved with more capability?};
+      \node[ans] at (4.2,-2.4) {\cmark\ yes};
+      \node[ans,text width=3.3\gin] at (7.5,-2.4) {\xmark\ no, it can get worse
+        {\scriptsize\color{impgrey}\parencite{pan2022effects}}};}
+  \end{tikzpicture}\par
+  \vfill
+  \onslide<5->{\boxedtext{4\gin}{Neither of them is desirable.}\par}
+  \vspace{0.1\gin}
 \end{frame}
 
 \section{References}
