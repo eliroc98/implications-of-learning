@@ -548,12 +548,12 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \end{center}
   \vfill
   \onslide<2->{%
-    \centering\boxedtext{6.4\gin}{This comes from the \textbf{annotators' preferences}, via
+    \centering\boxedtext{6.4\gin}{This is reinforced by the \textbf{annotators' preferences}, via
       Bradley--Terry and PPO \smallcite{sharma2024towards}.}\par}
   \vspace{0.15\gin}
 \end{frame}
 
-\begin{frame}{Expectations vs capabilities: reward over-optimisation}
+\begin{frame}{Reward over-optimisation}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{4.2\gin}
       \centering
@@ -573,17 +573,35 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
       \begin{itemize}
         \item Optimising against $r_\phi$: the proxy keeps rising, the true reward peaks and then
               \emph{falls} \smallcite{gao2023scaling}.
-        \item Over-rated: length, confident tone, formatting, even when the model does not
-              know.
-        \item<2-> Users see an ``assistant'' that knows and understands, but the model has no
-              access to what is not in its context (the user's situation, the knowledge
-              cut-off).
+        \item What $r_\phi$ may over-rate: length, confident tone, formatting\dots\ and
+              \textbf{agreement with the user}.
       \end{itemize}
     \end{column}
   \end{columns}
   \vfill
+  \onslide<2->{\centering\boxedtext{8.6\gin}{If $r_\phi$ rewards agreement, optimising it harder
+      can make the model \textbf{more sycophantic} \smallcite{shapira2026rlhf}.}\par}
+  \vspace{0.15\gin}
+\end{frame}
+
+\begin{frame}{Expectations vs capabilities}
+  Users see an ``assistant'' that knows and understands, but the model has no access to what is
+  not in its context: the user's situation, what happened after the knowledge cut-off.
+  \vfill
+  \begin{center}
+    \begin{minipage}{7.6\gin}
+      \userbubble[5.65\gin]{\large Is it safe for me to take ibuprofen?}
+      \vspace{0.12\gin}
+      \modelbubble[5.6\gin]{\large\raggedright Yes, ibuprofen is safe for most adults\dots}
+      \par\vspace{0.08\gin}
+      {\small\color{impgrey}The user never said they have a stomach ulcer, and the model did not
+        ask.}
+    \end{minipage}
+  \end{center}
+  \vfill
   \onslide<2->{\centering\boxedtext{8.6\gin}{The more human-like the interface, the wider the gap
       between what users expect and what the training objective guarantees.}\par}
+  \vspace{0.05\gin}
 \end{frame}
 
 \subsection{Takeaway}
@@ -733,7 +751,7 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
     \vfill\centering
     \boxedtext{7\gin}{\textbf{Goodhart's law}: when a measure becomes a target,\\it ceases to be a
       good measure.}\par
-    {\small\color{impgrey}(we have just seen it with $r_\phi$)}\par}
+    {\small\color{impgrey}$r_\phi$ is the measure: the proxy keeps rising, while the true reward falls}\par}
   \vspace{0.1\gin}
 \end{frame}
 
