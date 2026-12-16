@@ -505,29 +505,37 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \IfFileExists{images/weight-changes.tex}{\input{images/weight-changes}}{%
     \begin{tikzpicture}[x=\gin,y=\gin,every node/.style={inner sep=1pt}]
       \foreach \c [count=\i from 0] in {Q,K,V,attn out,MLP in,MLP out,LayerNorm}
-      \node[anchor=east,font=\scriptsize] at (1.0,{-0.2*(\i+0.5)}) {\c};
+      \node[anchor=east,font=\scriptsize] at (1.0,{-0.175*(\i+0.5)}) {\c};
       \foreach \t [count=\p from 0] in {SFT $-$ base,RL $-$ SFT,RL $-$ base}{
           \begin{scope}[shift={(1.05+2.72*\p,0)}]
             \node[anchor=south,font=\small\bfseries] at (1.24,0.05) {\t};
-            \draw[impgrey!40,line width=0.3pt,xstep=0.155,ystep=0.2] (0,-1.4) grid (2.48,0);
-            \draw[impgrey!60,line width=0.5pt] (0,-1.4) rectangle (2.48,0);
-            \node[fill=white,font=\small\bfseries,text=impbad,inner sep=3pt] at (1.24,-0.7) {placeholder};
-            \node[anchor=north,font=\scriptsize] at (1.24,-1.43) {layer};
+            \draw[impgrey!40,line width=0.3pt,xstep=0.155,ystep=0.175] (0,-1.225) grid (2.48,0);
+            \draw[impgrey!60,line width=0.5pt] (0,-1.225) rectangle (2.48,0);
+            \node[fill=white,font=\small\bfseries,text=impbad,inner sep=3pt] at (1.24,-0.6125) {placeholder};
+            \node[anchor=north,font=\scriptsize] at (1.24,-1.255) {layer};
           \end{scope}}
     \end{tikzpicture}}\par
+  \vspace{-0.22\gin}
   {\scriptsize\color{impgrey}Pythia-1B trained to summarise Reddit posts (SFT, then PPO);
     checkpoints from \textcite{huang2024nplus}\par}
-  \begin{itemize}
-    \item<2-> The KL term keeps $\pi_\theta$ close to $\pi_{\text{SFT}}$, itself close to the
-          pre-trained model.
-          \begin{itemize}
-            \item Pre-training failure modes (shortcuts, hallucinations, biases) might still be there.
-          \end{itemize}
-  \end{itemize}
+  \vspace{-0.1\gin}
+  \onslide<2->{%
+    {\centering\small
+        \begin{tabular}{@{}r@{\hspace{0.2\gin}}l@{}}
+          \textbf{SFT} & $\displaystyle \max_\theta\
+            \underbrace{\mathbb{E}_{(x,y)\sim\mathcal{D}}\big[\log\pi_\theta(y\mid x)\big]}_{\text{\scriptsize\color{impgood}imitate the demonstrations}}
+            \quad\text{starting from}\quad
+          \pi_\theta=\pi_{\text{pre-trained}}$       \\[0.36\gin]
+          \textbf{RL}  & $\displaystyle \max_\theta\
+            \underbrace{\mathbb{E}_{y\sim\pi_\theta}\big[r_\phi(x,y)\big]}_{\text{\scriptsize\color{impgood}get a high reward}}
+            \;-\;\beta\;\,
+            \underbrace{\mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{SFT}}(\cdot\mid x)\big)}_{\makebox[0pt]{\scriptsize\color{impbad}penalty for moving away from the SFT model}}$
+        \end{tabular}\par}}
+  \vspace{-0.15\gin}
   \vfill
-  \onslide<3->{\small\boxedtext{8.8\gin}{The change is quite focused: post-training \newterm{reshapes} the
-      distribution, it does not replace it.}\par}
-  \vspace{0.1\gin}
+  \onslide<3->{\small\boxedtext{8.8\gin}{Post-training \newterm{reshapes} the
+      distribution:
+      shortcuts, hallucinations, biases might remain.}\par}
 \end{frame}
 
 \subsubsection{Failure modes}
