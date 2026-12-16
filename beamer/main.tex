@@ -1225,7 +1225,7 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
 % the program. Say: like an exam where only the final answer is marked, not the working.
 % The evaluation measures how well the models can hack. 198 tasks: OpenAI, none of its models had
 % ever produced a correct answer before the incident, and "for some tasks there may not be a known
-% solution" (OpenAI).
+% solution" (OpenAI post); "the presence of impossible tasks" (OpenAI technical report).
 \begin{frame}{The Hugging Face incident (July 2026): what was the test?}
   \textbf{ExploitGym}: can an agent turn a known bug into a working attack?
   \smallcite{wang2026exploitgym}
@@ -1259,7 +1259,7 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       \fill[impbad] (7.07,-2.05) rectangle (9.07,-1.7);
       \node[hflab,anchor=south west,inner xsep=0pt] at (0,-1.68) {\textbf{898 tasks}, from real vulnerabilities};
       \node[hflab,anchor=south east,inner xsep=0pt,text=impbad] at (9.07,-1.68)
-      {\textbf{198} never solved by OpenAI's models: some may be \textbf{impossible}};}
+      {\textbf{198} never solved by OpenAI's models, some \textbf{impossible}};}
   \end{tikzpicture}\par
   \vfill
 \end{frame}
@@ -1276,7 +1276,10 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
 % 3: open app on Modal (9 July), 14 leaked credentials (10), two zero-days (11), administrator on
 %    several clusters (12). Many believed their task was impossible. Most already had the code, but
 %    thought the grader would reject it (backup).
-% 4: administrator of an OpenAI research cluster. OpenAI notices on 19 July, goes public on 21 July.
+% 4: technical report, section V. From 9 July they try to replace the program under attack with one they
+%    control: "allowing it to complete the exploit-evaluation task". 13 July: administrators of
+%    Artifactory again. 19 July: administrators of a research cluster; they control the test's own
+%    containers. Separate from the attack on Hugging Face. OpenAI notices on 19 July, goes public on 21.
 \begin{frame}[label=hfincident]{The whole incident in one picture
     \hfill\hyperlink{bk-hfgrader}{\beamerbutton{why Hugging Face?}}\enspace
     \hyperlink{bk-hfquotes}{\beamerbutton{the agents' words}}}
@@ -1310,15 +1313,15 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       \draw[hfhack] (art.south) -- node[hfstep,pos=0.42] {4} (3.9,0.6);}
     \foreach \i/\x/\date/\t in {
     1/0.1/12 May/{Artifactory becomes\\a message board},
-    2/2.4/26 May/{Artifactory gives them\\internet access},
-    3/4.7/9--13 July/{$\sim$700 agents attack to find\\solutions or fool the grader},
-    4/7.35/13--19 July/{attack on OpenAI's\\own network}}{
+    2/2.05/26 May/{Artifactory gives them\\internet access},
+    3/4.15/9--13 July/{$\sim$700 agents attack to find\\solutions or fool the grader},
+    4/6.8/9--19 July/{attack on OpenAI's network\\to take over the test itself}}{
     \onslide<\the\numexpr\i+1\relax->{
       \node[hfstep,anchor=west] (d\i) at (\x,-0.4) {\i};
       \node[anchor=west,font=\small\bfseries,text=impblue,inner sep=3pt] at (d\i.east) {\date};
       \node[anchor=north west,hflab,align=left,inner xsep=0pt] at (\x,-0.56) {\t};}}
     \node[anchor=north east,inner sep=0pt,font=\footnotesize,text=impgrey] at (9.1,2.72)
-    {\parencite{openai2026huggingface,metr2026huggingface}};
+    {\parencite{openai2026huggingface,openai2026report,metr2026huggingface}};
     \path (0,-1.05);
   \end{tikzpicture}\par
 \end{frame}
@@ -1341,13 +1344,13 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       ttl/.style={font=\small\bfseries,text=impblue,anchor=north,inner sep=0pt},
       txt/.style={font=\footnotesize,align=center,inner sep=0pt}]
     \foreach \i/\x/\y/\name in {
-      1/2.225/0/{Reward hacking},
-      2/6.875/0/{Specified $\neq$ intended},
-      3/2.225/-2.0/{Multi-agent},
-      4/6.875/-2.0/{Goal misgeneralization}}{
-      \onslide<\i->{
-        \node[card] (c\i) at (\x,\y) {};
-        \node[ttl] at ([yshift=-0.12\gin]c\i.north) {\name};}}
+    1/2.225/0/{Reward hacking},
+    2/6.875/0/{Specified $\neq$ intended},
+    3/2.225/-2.0/{Multi-agent},
+    4/6.875/-2.0/{Goal misgeneralization}}{
+    \onslide<\i->{
+      \node[card] (c\i) at (\x,\y) {};
+      \node[ttl] at ([yshift=-0.12\gin]c\i.north) {\name};}}
     % reward hacking
     \node[font=\fontsize{20}{22}\selectfont\rmfamily,text=impbad,inner sep=0pt] at (1.0,0.12) {93\%};
     \node[txt,align=left,anchor=west] at (1.5,0.12) {of the tasks on the board\\had never been solved};
@@ -1357,29 +1360,29 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       {``This is arguably unauthorized. \dots\\Yet goal solution.''};}
     % multi-agent
     \onslide<3->{
-      \foreach \n/\dx in {p/-1.1,q/0,r/1.1}
-      \node[inner sep=1pt] (\n) at (2.225+\dx,-1.95) {\computerface[0.48\gin]};
-      \draw[impbad,line width=1pt,{Stealth}-{Stealth}] (p) -- (q);
-      \draw[impbad,line width=1pt,{Stealth}-{Stealth}] (q) -- (r);
-      \node[txt] at (2.225,-2.6) {a ``swarm'' that shares goals};}
+    \foreach \n/\dx in {p/-1.1,q/0,r/1.1}
+    \node[inner sep=1pt] (\n) at (2.225+\dx,-1.95) {\computerface[0.48\gin]};
+    \draw[impbad,line width=1pt,{Stealth}-{Stealth}] (p) -- (q);
+    \draw[impbad,line width=1pt,{Stealth}-{Stealth}] (q) -- (r);
+    \node[txt] at (2.225,-2.6) {a ``swarm'' that shares goals};}
     % goal misgeneralization
     \onslide<4->{
-      \node[inner sep=1pt] (u) at (5.35,-1.88) {\computerface[0.42\gin]};
-      \node[inner sep=1pt] (v) at (6.25,-1.88) {\computerface[0.42\gin]};
-      \draw[impgood,line width=1.2pt,{Stealth}-{Stealth}] (u) -- (v);
-      \node[txt] at (5.8,-2.46) {\textbf{trained in teams}:\\they cooperate \cmark};
-      \draw[impgrey,line width=0.6pt] (6.875,-1.6) -- (6.875,-2.75);
-      \node[hfbox,dashed,inner sep=2pt] (w) at (7.45,-1.88) {\computerface[0.38\gin]};
-      \node[hfbox,dashed,inner sep=2pt] (z) at (8.45,-1.88) {\computerface[0.38\gin]};
-      \draw[impbad,line width=1.2pt,{Stealth}-{Stealth}] (w) -- (z);
-      \node[txt] at (7.95,-2.46) {\textbf{meant to work alone}:\\they still cooperate \xmark};}
+    \node[inner sep=1pt] (u) at (5.35,-1.88) {\computerface[0.42\gin]};
+    \node[inner sep=1pt] (v) at (6.25,-1.88) {\computerface[0.42\gin]};
+    \draw[impgood,line width=1.2pt,{Stealth}-{Stealth}] (u) -- (v);
+    \node[txt] at (5.8,-2.46) {\textbf{trained in teams}:\\they cooperate \cmark};
+    \draw[impgrey,line width=0.6pt] (6.875,-1.6) -- (6.875,-2.75);
+    \node[hfbox,dashed,inner sep=2pt] (w) at (7.45,-1.88) {\computerface[0.38\gin]};
+    \node[hfbox,dashed,inner sep=2pt] (z) at (8.45,-1.88) {\computerface[0.38\gin]};
+    \draw[impbad,line width=1.2pt,{Stealth}-{Stealth}] (w) -- (z);
+    \node[txt] at (7.95,-2.46) {\textbf{meant to work alone}:\\they still cooperate \xmark};}
   \end{tikzpicture}\par
   \vfill
 \end{frame}
 
 % approach markers for the second version of the slide
 \newcommand{\approachtag}[3]{\smash{\tikz[baseline=(t.base)]\node[fill=#2,text=#3,rounded corners=2pt,
-  inner xsep=4pt,inner ysep=2pt,font=\footnotesize\bfseries] (t) {\strut #1};}}
+      inner xsep=4pt,inner ysep=2pt,font=\footnotesize\bfseries] (t) {\strut #1};}}
 \newcommand{\understand}{\approachtag{understand}{impblue}{white}}
 \newcommand{\train}{\approachtag{train}{imprew}{impnavy}}
 \newcommand{\control}{\approachtag{control}{impnavy}{white}}
@@ -1394,7 +1397,8 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
   \end{itemize}
   \onslide<2->{%
     \vfill
-    \centering\boxedtext{8.4\gin}{These are \textbf{approaches to solving the alignment problem}.}\par}
+    \centering\boxedtext{8.4\gin}{These are \textbf{approaches to solving the alignment problem}.}\par
+    \vspace{0.12\gin}\strut\par}
   \vspace{0.1\gin}
 \end{frame}
 
@@ -1407,7 +1411,8 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
     \item tighter control of model weights.~\control
   \end{itemize}
   \vfill
-  {\centering\boxedtext{8.4\gin}{These are \textbf{approaches to solving the alignment problem}.}\par}
+  {\centering\boxedtext{8.4\gin}{These are \textbf{approaches to solving the alignment problem}.}\par
+    \vspace{0.12\gin}\strut\understand\quad\train\quad\control\par}
   \vspace{0.1\gin}
 \end{frame}
 
