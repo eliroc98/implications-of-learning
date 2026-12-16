@@ -3,19 +3,18 @@
 %  Same layout as beamerthemegeometry.sty (geometry-approaches-to-
 %  interpretability), with blue / light-blue accents: EB Garamond titles,
 %  Atkinson Hyperlegible body text, progress bar on top, breadcrumb above the
-%  title, agenda indicator at the bottom.
+%  title, frame number at the bottom.
 %
 %  What the theme does automatically
 %    * progress bar      -- from \insertframenumber / \inserttotalframenumber
 %    * breadcrumb        -- title > \section > \subsection (last level in bold);
 %                           override per frame with \framesubtitle{...}
-%    * agenda indicator  -- footer: all sections (short names), the current
-%                           one in blue with a light-blue marker; frame number
+%    * footer            -- frame number at the bottom-right
 %    * title page        -- \titlepage on a navy background
 %    * section slides    -- \sectionframe{subtitle}: section title on the left,
 %                           agenda with the current section highlighted on the right
 %    * citations         -- \framecite{key}: full reference at the bottom-left
-%                           (above the agenda indicator)
+%                           (above the footer)
 %
 %  Helpers
 %    \mainpointframe{statement}{right-hand content}   navy "take-home" slide
@@ -104,29 +103,12 @@
       (0,0) rectangle (\imp@progress\paperwidth,0.07\gin);
   \end{tikzpicture}}
 
-% ----- agenda indicator (footline) ---------------------------------------------
-% Section names come from \section[short]{long}. The current section is set in
-% blue with a light-blue bar above it; the others are grey.
+% ----- frame number (footline) -------------------------------------------------
 \newif\ifimp@darkfoot
-\setbeamertemplate{section in head/foot}{%
-  \tikz[baseline=(t.base)]{%
-    \node[inner xsep=0.08\gin,inner ysep=0pt,font=\bfseries] (t)
-      {\ifimp@darkfoot\color{white}\else\color{impblue}\fi\insertsectionhead};
-    \fill[impsky] ([yshift=0.05\gin]t.north west) rectangle ([yshift=0.085\gin]t.north east);}}
-\setbeamertemplate{section in head/foot shaded}{%
-  \tikz[baseline=(t.base)]{%
-    \node[inner xsep=0.08\gin,inner ysep=0pt] (t)
-      {\ifimp@darkfoot\color{implight!70!impnavy}\else\color{impgrey}\fi\insertsectionhead};}}
 \setbeamertemplate{footline}{%
   \begin{beamercolorbox}[wd=\paperwidth,ht=0.30\gin,dp=0pt]{footline}%
     \fontsize{5.6}{6.5}\selectfont
-    \hspace*{0.44\gin}%
-    \raisebox{0.11\gin}{%
-      \ifnum\c@section>0\relax
-
-        \insertsectionnavigationhorizontal{0.85\paperwidth}{}{\hfill}%
-      \fi}%
-    \hfill
+    \hspace*{\fill}%
     \raisebox{0.11\gin}{\ifimp@darkfoot\color{implight}\else\color{impgrey}\fi
       \insertframenumber}%
     \hspace*{0.44\gin}%
@@ -214,15 +196,18 @@
   \end{tikzpicture}}
 
 % Agenda on navy: current section white + light-blue marker, the others dimmed
+% (long names wrap under their first word)
+\newcommand{\imptocname}[1]{%
+  \parbox[t]{\dimexpr\linewidth-3em\relax}{\raggedright\leavevmode#1\strut}}
 \newcommand{\impnavyagenda}{%
   {\setbeamertemplate{section in toc}{%
-     \hbox{\color{impsky}\rule[-0.3ex]{2.5pt}{1.9ex}}\hspace{0.6em}%
+     \leavevmode\hbox{\color{impsky}\rule[-0.3ex]{2.5pt}{1.9ex}}\hspace{0.6em}%
      {\color{impsky}\bfseries\inserttocsectionnumber}\hspace{0.6em}%
-     \color{white}\inserttocsection}%
+     \imptocname{\color{white}\inserttocsection}}%
    \setbeamertemplate{section in toc shaded}{%
-     \hbox{\color{impnavy}\rule[-0.3ex]{2.5pt}{1.9ex}}\hspace{0.6em}%
+     \leavevmode\hbox{\color{impnavy}\rule[-0.3ex]{2.5pt}{1.9ex}}\hspace{0.6em}%
      {\color{implight!60!impnavy}\inserttocsectionnumber\hspace{0.6em}%
-     \inserttocsection}}%
+     \imptocname{\inserttocsection}}}%
    \setbeamerfont{section in toc}{size=\fontsize{10}{13}}%
    \tableofcontents[currentsection,hideallsubsections,sectionstyle=show/shaded]}}
 

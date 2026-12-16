@@ -82,7 +82,7 @@ class Figure:
 
 
 def single(data):
-    f, x, width = Figure(data, height=1.6), 0.75, 7.7
+    f, x, width = Figure(data, height=1.2), 0.75, 7.7
     bands = {l: list(zip(*(quantiles(v, n=4, method="inclusive") for v in zip(*(f.values[c, l] for c in COMPONENTS)))))
              for l in f.layers}  # layer -> (25th, 50th, 75th percentile) at every checkpoint
     f.lo = floor(log10(min(min(b[0]) for b in bands.values())))
@@ -105,7 +105,7 @@ def single(data):
 
 
 def panels(data):
-    f, x0, width, gap = Figure(data, height=1.35), 0.75, 0.98, 0.14
+    f, x0, width, gap = Figure(data, height=1.1), 0.75, 0.98, 0.14
     f.y_axis(x0)
     for p, c in enumerate(COMPONENTS):
         x = x0 + p * (width + gap)

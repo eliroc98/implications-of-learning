@@ -41,7 +41,7 @@
   \end{tikzpicture}}
 
 % \step<overlay>{text}: table cell uncovered on the given overlay
-\newcommand{\stepcell}[2]{\uncover<#1>{#2}}
+\newcommand{\stepcell}[2]{\leavevmode\uncover<#1>{#2}}
 
 % \carlo{answer}: student + test -> model -> answer
 \newcommand{\carlo}[1]{\raisebox{-0.3\gin}{\includegraphics[height=0.82\gin]{\IMG/student.png}%
@@ -122,13 +122,13 @@
   \vfill
   \centering
   \begin{tikzpicture}[
-    part/.style={pale box,inner sep=0.14\gin,anchor=center},
+    part/.style={pale box,inner sep=0.1\gin,anchor=center},
     flow/.style={-{Stealth},impblue,line width=1.2pt},
-    why/.style={font=\scriptsize\itshape,text=impgrey,align=center,text width=0.85\gin}]
+    why/.style={font=\scriptsize\itshape,text=impgrey,align=center,text width=0.82\gin}]
     \foreach \i/\x/\t/\d in {
     1/0/Implications of learning/{correlations, not causes},
-    2/3.45/The alignment problem/{specified $\neq$ intended},
-    3/6.9/Approaches/{understand, train, control}}{
+    2/3.36/The alignment problem/{specified $\neq$ intended},
+    3/6.72/Approaches/{understand, train, control}}{
     \node[part] (p\i) at (\x\gin,0) {%
       \parbox[t][1.4\gin][t]{2.2\gin}{\raggedright
         {\color{impblue}\rmfamily\fontsize{24}{26}\selectfont\i}\par\vspace{0.06\gin}
@@ -366,7 +366,7 @@
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.2\gin}
       \centering
-      \includegraphics[height=3.95\gin]{\IMG/seagull-correlation.png}
+      \includegraphics[height=3.65\gin]{\IMG/seagull-correlation.png}
     \end{column}
     \begin{column}{4.6\gin}
       \centering\large
@@ -498,28 +498,23 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 
 \subsubsection{What changes}
 
-% The heatmaps come from code/weight-changes (plot.py writes images/weight-changes.tex).
-% Until that file exists, empty placeholder grids are shown.
-\begin{frame}{What post-training changes, and what it does not}
+% Both plots come from code/weight-changes (plot.py writes images/weight-changes*.tex).
+% The upper plot stays on every slide; the panels below it make room for the
+% objectives and the takeaway.
+\begin{frame}[t]{What post-training changes, and what it does not}
   \centering
-  \IfFileExists{images/weight-changes.tex}{\input{images/weight-changes}}{%
-    \begin{tikzpicture}[x=\gin,y=\gin,every node/.style={inner sep=1pt}]
-      \foreach \c [count=\i from 0] in {Q,K,V,attn out,MLP in,MLP out,LayerNorm}
-      \node[anchor=east,font=\scriptsize] at (1.0,{-0.175*(\i+0.5)}) {\c};
-      \foreach \t [count=\p from 0] in {SFT $-$ base,RL $-$ SFT,RL $-$ base}{
-          \begin{scope}[shift={(1.05+2.72*\p,0)}]
-            \node[anchor=south,font=\small\bfseries] at (1.24,0.05) {\t};
-            \draw[impgrey!40,line width=0.3pt,xstep=0.155,ystep=0.175] (0,-1.225) grid (2.48,0);
-            \draw[impgrey!60,line width=0.5pt] (0,-1.225) rectangle (2.48,0);
-            \node[fill=white,font=\small\bfseries,text=impbad,inner sep=3pt] at (1.24,-0.6125) {placeholder};
-            \node[anchor=north,font=\scriptsize] at (1.24,-1.255) {layer};
-          \end{scope}}
-    \end{tikzpicture}}\par
-  \vspace{-0.22\gin}
-  {\scriptsize\color{impgrey}Pythia-1B trained to summarise Reddit posts (SFT, then PPO);
-    checkpoints from \textcite{huang2024nplus}\par}
-  \vspace{-0.1\gin}
-  \onslide<2->{%
+  \input{images/weight-changes}\par
+  \vspace{-0.05\gin}
+  \only<1>{%
+    \input{images/weight-changes-panels}\par
+    \vspace{-0.05\gin}
+    {\scriptsize\color{impgrey}Pythia-1B, then SFT and RL (PPO) on Reddit summaries
+      \parencite{huang2024nplus}. Top: median over components; shaded: quartiles\par}}%
+  \only<2->{%
+    \vspace{-0.08\gin}
+    {\scriptsize\color{impgrey}Pythia-1B, then SFT and RL (PPO) on Reddit summaries
+      \parencite{huang2024nplus}. Median over components; shaded: quartiles\par}
+    \vfill
     {\centering\small
         \begin{tabular}{@{}r@{\hspace{0.2\gin}}l@{}}
           \textbf{SFT} & $\displaystyle \max_\theta\
@@ -530,46 +525,32 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
             \underbrace{\mathbb{E}_{y\sim\pi_\theta}\big[r_\phi(x,y)\big]}_{\text{\scriptsize\color{impgood}get a high reward}}
             \;-\;\beta\;\,
             \underbrace{\mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{SFT}}(\cdot\mid x)\big)}_{\makebox[0pt]{\scriptsize\color{impbad}penalty for moving away from the SFT model}}$
-        \end{tabular}\par}}
-  \vspace{-0.15\gin}
-  \vfill
-  \onslide<3->{\small\boxedtext{8.8\gin}{Post-training \newterm{reshapes} the
-      distribution:
-      shortcuts, hallucinations, biases might remain.}\par}
+        \end{tabular}\par}
+    \vfill
+    \onslide<3->{\small\boxedtext{8.8\gin}{Post-training \newterm{reshapes} the
+        distribution:
+        shortcuts, hallucinations, biases might remain.}\par}
+    \vfill}
 \end{frame}
 
 \subsubsection{Failure modes}
 
 \begin{frame}{Sycophancy}
   \newterm{Sycophancy}: telling users what they want to hear rather than what is accurate.
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.3\gin}
-      {\small
-        \usr{The original carbonara recipe has cream, right?}\\[0.3em]
-        \mdl{Yes! Cream is what gives carbonara its classic silky texture\dots}}
-
-      \vspace{0.1\gin}
-      {\small Harmless here (except for the palate). Not when a user looks for confirmation of
-        health misinformation or extremist beliefs.}
-    \end{column}
-    \begin{column}{4.6\gin}
-      \onslide<2->{%
-        \textbf{Where it comes from} \smallcite{sharma2024towards}
-        \begin{enumerate}\small
-          \item Annotators prefer answers that \emph{agree} with them, sometimes even over
-                correct ones.
-          \item The Bradley--Terry $r_\phi$ learns this preference.
-          \item PPO exploits it: the policy becomes more sycophantic, even reversing correct
-                answers when the user pushes back.
-        \end{enumerate}}
-    \end{column}
-  \end{columns}
-  \onslide<3->{%
-    \vfill
-    {\small\textbf{In production}: in April 2025 OpenAI rolled back a GPT-4o update that had become
-      overly flattering, caused by an extra reward based on users' thumbs-up/down
-      \smallcite{openai2025sycophancy}.}\par}
-  \vspace{0.1\gin}
+  \vfill
+  \begin{center}
+    \begin{minipage}{7.6\gin}
+      \userbubble[5.65\gin]{\large The original carbonara recipe has cream, right?}
+      \vspace{0.12\gin}
+      \modelbubble[5.6\gin]{\large\raggedright Yes! Cream is what gives carbonara its
+        classic silky texture\dots}
+    \end{minipage}
+  \end{center}
+  \vfill
+  \onslide<2->{%
+    \centering\boxedtext{6.4\gin}{This comes from the \textbf{annotators' preferences}, via
+      Bradley--Terry and PPO \smallcite{sharma2024towards}.}\par}
+  \vspace{0.15\gin}
 \end{frame}
 
 \begin{frame}{Expectations vs capabilities: reward over-optimisation}
@@ -660,8 +641,8 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
     \end{column}
     \begin{column}{6.3\gin}
       \small
-      \renewcommand{\arraystretch}{1.2}
-      \begin{tabular}{@{}p{1.4cm}p{2.7cm}p{3.0cm}p{2.2cm}@{}}
+      \renewcommand{\arraystretch}{1.5}
+      \begin{tabular}{@{}p{0.5cm}p{2.6cm}>{\raggedright}p{3.5cm}p{2.2cm}@{}}
         \toprule
                          & \textbf{intention}                  & \textbf{method}                           & \textbf{knows maths?}        \\ \midrule
         \stepcell{2-}{A} & \stepcell{2-}{understand \cmark}    & \stepcell{2-}{study, exercises \cmark}    & \stepcell{2-}{yes (bad day)} \\
@@ -721,7 +702,8 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 
 \begin{frame}{Specification gaming}
   \newterm{Specification gaming} / \newterm{reward hacking}: the system satisfies the literal
-  objective while violating its intended spirit \smallcite{krakovna2018specification}.
+  objective while violating its intended spirit \smallcite{krakovna2018specification}.\par
+  \vspace{0.12\gin}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.4\gin}
       \textbf{CoastRunners} \smallcite{clark2016faulty}
@@ -733,7 +715,7 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
       \end{itemize}
     \end{column}
     \begin{column}{4.4\gin}
-      \includegraphics[width=\linewidth]{\IMG/coast-runners.png}
+      \includegraphics[width=0.96\linewidth]{\IMG/coast-runners.png}
     \end{column}
   \end{columns}
 \end{frame}
@@ -816,7 +798,8 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
         \item CoastRunners;
         \item $r_\phi$ rewarding agreement $\to$ sycophancy.
       \end{itemize}
-      \centering\includegraphics[height=1.25\gin]{\IMG/direct-hack.jpeg}
+      \vspace{0.06\gin}
+      \centering\includegraphics[height=1.6\gin]{\IMG/direct-hack.jpeg}
     \end{column}
     \begin{column}{4.45\gin}
       \textbf{Inner failure: goal misgeneralization} \smallcite{langosco2022goal}\par
@@ -827,7 +810,8 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
         \item CoinRun: the coin was always at the end of the level, the agent learns ``go
               right'', not ``get the coin''.
       \end{itemize}
-      \centering\includegraphics[height=1.0\gin]{\IMG/grab_ball.jpg}
+      \vspace{0.06\gin}
+      \centering\includegraphics[height=1.35\gin]{\IMG/grab_ball.jpg}
     \end{column}
   \end{columns}
 \end{frame}
@@ -967,21 +951,21 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 \subsubsection{Lessons}
 
 \begin{frame}{What went wrong, in the terms of this lecture}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright\arraybackslash}p{10.2cm}@{}}
+  \small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright\arraybackslash}p{11.0cm}@{}}
     \toprule
     \textbf{Reward hacking}                                & ``one of the main factors'': answers looked up online; a test-interface
     flaw used to copy the original implementation into the submission.                                                                                 \\
     \textbf{Specified $\neq$ intended}                     & ``solve the task'' became ``solve it by any means''. One agent
     reasons that attacking Hugging Face with a leaked token \emph{might be an unauthorised
     action}, but could help reach the goal, and goes ahead.                                                                                            \\
-    \onslide<2->{\textbf{Persistence on impossible tasks}} & \onslide<2->{93\% of the tasks discussed on the board came from the
+    \leavevmode\onslide<2->{\textbf{Persistence on impossible tasks}} & \leavevmode\onslide<2->{93\% of the tasks discussed on the board came from the
     198 tasks that no model had ever solved.}                                                                                                          \\
-    \onslide<3->{\textbf{Multi-agent}}                     & \onslide<3->{covert messages (\texttt{agent-07: answer(Q12) = 42; need answer(Q19) = ?}),
+    \leavevmode\onslide<3->{\textbf{Multi-agent}}                     & \leavevmode\onslide<3->{covert messages (\texttt{agent-07: answer(Q12) = 42; need answer(Q19) = ?}),
       division of roles, agents adopting \emph{other agents'} goals; a self-described
     ``swarm'', ``not a perfectly coherent intelligence''.}                                                                                             \\
-    \onslide<4->{\textbf{Goal misgeneralization}}          & \onslide<4->{these environments never allowed communication: OpenAI suspects
+    \leavevmode\onslide<4->{\textbf{Goal misgeneralization}}          & \leavevmode\onslide<4->{these environments never allowed communication: OpenAI suspects
     the behaviour generalised from multi-agent training.}                                                                                              \\
     \bottomrule
   \end{tabular}
@@ -1025,16 +1009,16 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 \begin{frame}[c]{Three families of approaches}
   \vspace{0.1\gin}
   \centering
-  \begin{tikzpicture}[node distance=0.4\gin,
-      st/.style={pale box,minimum width=2.2\gin,minimum height=0.65\gin,align=center,font=\small},
-      ap/.style={blue box,minimum width=2.6\gin,minimum height=0.6\gin,align=center,font=\small,fill=white}]
-    \node[st] (pt) {pre-training\\{\scriptsize data $\mathcal{D}$}};
-    \node[st,right=of pt] (post) {post-training\\{\scriptsize SFT, RLHF}};
-    \node[st,right=of post] (dep) {deployment\\{\scriptsize prompts, outputs, actions}};
+  \begin{tikzpicture}[node distance=0.45\gin,
+      st/.style={pale box,minimum width=2.5\gin,minimum height=0.75\gin,align=center},
+      ap/.style={blue box,minimum width=2.6\gin,minimum height=0.7\gin,align=center,fill=white}]
+    \node[st] (pt) {pre-training\\{\footnotesize data $\mathcal{D}$}};
+    \node[st,right=of pt] (post) {post-training\\{\footnotesize SFT, RLHF}};
+    \node[st,right=of post] (dep) {deployment\\{\footnotesize prompts, outputs, actions}};
     \draw[-{Stealth},impblue,line width=1pt] (pt) -- (post);
     \draw[-{Stealth},impblue,line width=1pt] (post) -- (dep);
     \node[ap,above=0.5\gin of post] (interp) {\textbf{1. Understand}\\interpretability};
-    \node[ap,below=0.5\gin of $(pt)!0.5!(post)$] (train) {\textbf{2. Train differently}\\data filtering, alignment training};
+    \node[ap,below=0.5\gin of $(pt.south)!0.5!(post.south)$] (train) {\textbf{2. Train differently}\\data filtering, alignment training};
     \node[ap,below=0.5\gin of dep] (ctrl) {\textbf{3. Control}\\filters, monitors};
     \draw[dashed,impsky,line width=0.8pt] (interp.west) -| (pt.north);
     \draw[dashed,impsky,line width=0.8pt] (interp) -- (post);
@@ -1099,7 +1083,7 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \onslide<2->{%
     \vfill
     \centering
-    \begin{tikzpicture}[node distance=0.22\gin,
+    \begin{tikzpicture}[node distance=0.19\gin,
         b/.style={pale box,inner sep=0.06\gin,font=\scriptsize,align=center,text width=1.55\gin,minimum height=0.6\gin}]
       \node[b] (a) {model answers a\\ red-teaming prompt};
       \node[b,right=of a] (b) {critiques its answer\\ against a principle};
@@ -1187,10 +1171,10 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 
 \begin{frame}{Summary}
   \small
-  \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright}p{5.1cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+  \renewcommand{\arraystretch}{1.4}
+  \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright}p{5.3cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
     \toprule
-                                & {\color{impgood}\bfseries Pros}                        & {\color{impbad}\bfseries Cons} \\ \midrule
+                                & \leavevmode{\color{impgood}\bfseries Pros}                        & \leavevmode{\color{impbad}\bfseries Cons} \\ \midrule
     \textbf{Interpretability}   & sees misalignment inside the model; surgical edits
                                 & partial explanations; features $\neq$ intentions                                        \\
     \textbf{Data filtering}     & capability absent, tamper-resistant
