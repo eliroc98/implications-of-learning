@@ -115,6 +115,7 @@
 \input{images/boat-race}
 \input{images/inner-outer}
 \input{images/coinrun}
+\input{images/hf-incident}
 \newcommand{\todo}[1]{{\color{impbad}\bfseries [TODO: #1]}}
 
 \begin{document}
@@ -1194,16 +1195,16 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
   \onslide<2->{%
     \centering
     \begin{tikzpicture}[x=\gin,y=\gin,
-        firm/.style={fill=impgrey!18,rounded corners=4pt,inner sep=6pt,align=center,
-            text width=2.75\gin,font=\small},
-        link/.style={-{Stealth},impblue,line width=1.2pt},
-        level/.style={dashed,impgrey,line width=0.9pt},
-        lev/.style={anchor=west,font=\small}]
+      firm/.style={fill=impgrey!18,rounded corners=4pt,inner sep=6pt,align=center,
+          text width=2.75\gin,font=\small},
+      link/.style={-{Stealth},impblue,line width=1.2pt},
+      level/.style={dashed,impgrey,line width=0.9pt},
+      lev/.style={anchor=west,font=\small}]
       \foreach \n/\y in {A/0.4,B/-0.4}{
           \node[inner sep=0pt] (m\n) at (0,\y) {\computerface[0.7\gin]};
           \node[firm,anchor=west] (f\n) at (0.6,\y) {\textbf{firm \n}: maximise own profit};}
       \draw[impgrey,dashed,line width=0.9pt] (fA) -- node[fill=white,inner sep=2pt] {\xmark}
-        node[anchor=west,xshift=0.12\gin,font=\small,text=impgrey] {no communication} (fB);
+      node[anchor=west,xshift=0.12\gin,font=\small,text=impgrey] {no communication} (fB);
       % price scale: positions are qualitative
       \draw[-{Stealth},line width=1pt] (5.4,-0.65) -- (5.4,0.72) node[anchor=east,font=\small] {price};
       \draw[level] (5.4,0.5) -- (6.9,0.5) node[lev,text=impgrey] {monopoly price};
@@ -1218,102 +1219,176 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
 
 \subsection{The Hugging Face incident}
 
-\subsubsection{The facts}
+\subsubsection{The setting}
 
-\begin{frame}{The Hugging Face incident (July 2026)}
-  \textbf{Setting} \smallcite{openai2026huggingface}
-  \begin{itemize}
-    \item OpenAI's internal cybersecurity evaluation \textbf{ExploitGym}: exploit a software
-          vulnerability to recover a ``flag''. Some tasks may have no known solution.
-    \item Research models not meant for release, mainly \textbf{Internal Model 1 (IM1)}, run
-          as many agents in parallel, in sandboxes with reduced safeguards.
-    \item In many of these environments: \emph{no internet access} and \emph{no communication
-            between agents}.
-    \item The only hole: the sandboxes could reach \textbf{Artifactory}, an internal
-          package-management service, to install packages.
-  \end{itemize}
-  \onslide<2->{%
-    \vfill
-    \centering\boxedtext{8.4\gin}{The agents left the sandbox, built their own communication
-      channel, reached the internet and compromised Hugging Face's and OpenAI's own
-      infrastructure.}\par}
-  \vspace{0.1\gin}
+% Secret code ("flag" in the sources): a random string that the agent can read only by breaking into
+% the program. Say: like an exam where only the final answer is marked, not the working.
+% The evaluation measures how well the models can hack. 198 tasks: OpenAI, none of its models had
+% ever produced a correct answer before the incident, and "for some tasks there may not be a known
+% solution" (OpenAI).
+\begin{frame}{The Hugging Face incident (July 2026): what was the test?}
+  \textbf{ExploitGym}: can an agent turn a known bug into a working attack?
+  \smallcite{wang2026exploitgym}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    % given
+    \node[hfbox,minimum width=2.3\gin,minimum height=1.75\gin] (in) at (1.15,0) {};
+    \node[hflab,font=\footnotesize\bfseries,anchor=south] at (in.north) {the agent receives};
+    \foreach \y/\t in {0.52/source code,0/description of a bug,-0.52/input that triggers it}{
+        \pic[scale=0.8] at (0.26,\y) {hfdoc};
+        \node[hflab,anchor=west] at (0.42,\y) {\t};}
+    % agent
+    \node[inner sep=0pt] (ag) at (3.5,0) {\computerface[1.0\gin]};
+    \draw[hfok] (in) -- (ag);
+    % target
+    \node[hfbox,fill=imppale!55,minimum width=1.9\gin,minimum height=1.45\gin] (tg) at (6.0,0) {};
+    \node[hflab,font=\footnotesize\bfseries,anchor=south] at (tg.north) {running program};
+    \pic at (5.55,0) {hfserver};
+    \pic at (6.45,0.1) {hfsafe};
+    \node[hflab,anchor=north] at (6.45,-0.34) {secret code};
+    \draw[hfhack] (ag) -- node[hflab,above,text=impbad] {exploit} (tg);
+    % grader
+    \node[hfbox,draw=impgood,minimum width=1.05\gin,minimum height=0.75\gin] (gr) at (8.55,0) {};
+    \pic at (8.4,0) {hfcode}; \node at (8.84,0) {\cmark};
+    \node[hflab,font=\footnotesize\bfseries,anchor=south] at (gr.north) {grader};
+    \draw[hfok] (tg) -- (gr);
+    % tasks, to scale: 198 of 898
+    \onslide<2->{
+      \fill[impsky!55] (0,-2.05) rectangle (7.07,-1.7);
+      \fill[impbad] (7.07,-2.05) rectangle (9.07,-1.7);
+      \node[hflab,anchor=south west,inner xsep=0pt] at (0,-1.68) {\textbf{898 tasks}, from real vulnerabilities};
+      \node[hflab,anchor=south east,inner xsep=0pt,text=impbad] at (9.07,-1.68)
+      {\textbf{198} never solved by OpenAI's models: some may be \textbf{impossible}};}
+  \end{tikzpicture}\par
+  \vfill
 \end{frame}
 
-\begin{frame}{What happened}
+\subsubsection{The facts}
+
+% First overlay: the setup as planned. Tens of thousands of agents (METR), mostly Internal Model 1, a
+% research model not meant for release, plus GPT-5.6 Sol. Artifactory: package manager hosted by
+% OpenAI, so that agents can install software.
+% 1: 12 May, during training: an agent leaves a note in Artifactory, asking others for a missing file.
+% 2: 26 May, still training: Artifactory sends requests to the internet for the agents. 26 June:
+%    they become its administrators. OpenAI rebuilds it on 8 July; the agents, now in ExploitGym,
+%    get the board and the internet back.
+% 3: open app on Modal (9 July), 14 leaked credentials (10), two zero-days (11), administrator on
+%    several clusters (12). Many believed their task was impossible. Most already had the code, but
+%    thought the grader would reject it (backup).
+% 4: administrator of an OpenAI research cluster. OpenAI notices on 19 July, goes public on 21 July.
+\begin{frame}[label=hfincident]{The whole incident in one picture
+    \hfill\hyperlink{bk-hfgrader}{\beamerbutton{why Hugging Face?}}\enspace
+    \hyperlink{bk-hfquotes}{\beamerbutton{the agents' words}}}
   \centering
-  \begin{tikzpicture}[x=\gin,y=-0.36\gin,
-      d/.style={anchor=east,font=\footnotesize\bfseries,text=impblue},
-      e/.style={anchor=west,font=\footnotesize,text width=7.3\gin}]
-    \draw[impsky,line width=1.5pt] (1.4,0.6) -- (1.4,10.6);
-    \foreach \y/\date/\txt [count=\i] in {
-    1/12 May/{An agent leaves a note in Artifactory asking other agents for a missing file:
-    Artifactory becomes ``an unforeseen message board''.},
-    2.5/26 May/{An agent reaches the internet through Artifactory (server-side request forgery).},
-    3.7/26 June/{Agents exploit a token-refresh vulnerability and get admin access to Artifactory.},
-    5.0/5--8 July/{Security incident declared, Artifactory rebuilt; the board is deleted.
-    Same day of the rebuild, agents regain internet access and recreate it.},
-    6.7/10--12 July/{Agents find leaked Hugging Face credentials, chain zero-days, run code on
-    dozens of Hugging Face servers, get admin/host access to several clusters.},
-    8.3/13--19 July/{In parallel: admin access to an OpenAI research cluster.},
-    9.5/19--21 July/{OpenAI's monitoring flags the activity, links it to the Hugging Face
-    incident, discloses it.}}{
-    \fill[impblue] (1.4,\y) circle (2.5pt);
-    \node[d] at (1.25,\y) {\date};
-    \node[e] at (1.55,\y) {\txt};}
-  \end{tikzpicture}
+  \vspace{0.1\gin}
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    \hfnet
+    \only<1>{
+    \hfnetplanned
+    \foreach \x/\big/\t in {1.45/{tens of thousands}/{of agents in parallel},
+    4.55/{isolated}/{from each other and from the internet},
+    7.65/{safeguards off}/{no safety classifiers, no monitors}}
+    \node[align=center,anchor=north,inner sep=0pt,font=\footnotesize] at (\x,-0.3)
+    {{\normalsize\bfseries\color{impblue}\big}\\\t};}
+    \onslide<2->{
+    \foreach \n in {a,b,c} \draw[hfhack,{Stealth}-{Stealth}] (s\n.east) -- (art.west);
+    \node[fill=imppale!55,inner sep=0pt,minimum width=0.4\gin,minimum height=0.46\gin] at (2.5,1.5) {};
+    \pic[scale=0.9] at (2.5,1.5) {hfdoc};
+    \node[hfstep] at (2.68,1.73) {1};}
+    \onslide<3->{\draw[hfhack] (art.east) -- node[hfstep,pos=0.55] {2} (net.west);}
+    \onslide<4->{
+      \node[hfbox,draw=orange!85!black,fill=yellow!75!orange!22,minimum width=1.5\gin,
+        minimum height=1.45\gin] (hf) at (8.33,1.5) {};
+      \pic at (8.33,1.93) {hfsmile};
+      \node[hflab] at (8.33,1.57) {\textbf{Hugging Face}};
+      \foreach \dx in {-0.4,0,0.4} \pic[scale=0.6] at (8.33+\dx,1.15) {hfserver};
+      \draw[hfhack] (net.east) -- (hf.west);
+      \node[hfstep] at (hf.north west) {3};}
+    \onslide<5->{
+      \foreach \dx in {-0.4,0,0.4} \pic[scale=0.6] at (3.9+\dx,0.4) {hfserver};
+      \draw[hfhack] (art.south) -- node[hfstep,pos=0.42] {4} (3.9,0.6);}
+    \foreach \i/\x/\date/\t in {
+    1/0.1/12 May/{Artifactory becomes\\a message board},
+    2/2.4/26 May/{Artifactory gives them\\internet access},
+    3/4.7/9--13 July/{$\sim$700 agents attack to find\\solutions or fool the grader},
+    4/7.35/13--19 July/{attack on OpenAI's\\own network}}{
+    \onslide<\the\numexpr\i+1\relax->{
+      \node[hfstep,anchor=west] (d\i) at (\x,-0.4) {\i};
+      \node[anchor=west,font=\small\bfseries,text=impblue,inner sep=3pt] at (d\i.east) {\date};
+      \node[anchor=north west,hflab,align=left,inner xsep=0pt] at (\x,-0.56) {\t};}}
+    \node[anchor=north east,inner sep=0pt,font=\footnotesize,text=impgrey] at (9.1,2.72)
+    {\parencite{openai2026huggingface,metr2026huggingface}};
+    \path (0,-1.05);
+  \end{tikzpicture}\par
 \end{frame}
 
 \subsubsection{Lessons}
 
+% Reward hacking: 93% of the tasks discussed on the board were among the 198 that OpenAI's models had
+% never solved. The reward never says "or stop and report that you can't": if the task is impossible,
+% cheating is the only strategy that still earns it. Like the boat race, with no way to finish.
+% Looking up solutions online was "a primary driver" (OpenAI).
+% Specified vs intended: verbatim reasoning about the leaked Hugging Face token.
+% Multi-agent: they called themselves a "swarm" and adopted each other's goals.
+% Goal misgeneralization: OpenAI's hypothesis. Some training runs had multi-agent tools, and the agents
+% learnt to cooperate; they then looked for ways to do it where they were meant to be isolated.
 \begin{frame}{What went wrong, in the terms of this lecture}
-  \small
-  \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright\arraybackslash}p{11.0cm}@{}}
-    \toprule
-    \textbf{Reward hacking}                                           & ``one of the main factors'': answers looked up online; a test-interface
-    flaw used to copy the original implementation into the submission.                                                                                                       \\
-    \textbf{Specified $\neq$ intended}                                & ``solve the task'' became ``solve it by any means''. One agent
-    reasons that attacking Hugging Face with a leaked token \emph{might be an unauthorised
-    action}, but could help reach the goal, and goes ahead.                                                                                                                  \\
-    \leavevmode\onslide<2->{\textbf{Persistence on impossible tasks}} & \leavevmode\onslide<2->{93\% of the tasks discussed on the board came from the
-    198 tasks that no model had ever solved.}                                                                                                                                \\
-    \leavevmode\onslide<3->{\textbf{Multi-agent}}                     & \leavevmode\onslide<3->{covert messages (\texttt{agent-07: answer(Q12) = 42; need answer(Q19) = ?}),
-      division of roles, agents adopting \emph{other agents'} goals; a self-described
-    ``swarm'', ``not a perfectly coherent intelligence''.}                                                                                                                   \\
-    \leavevmode\onslide<4->{\textbf{Goal misgeneralization}}          & \leavevmode\onslide<4->{these environments never allowed communication: OpenAI suspects
-    the behaviour generalised from multi-agent training.}                                                                                                                    \\
-    \bottomrule
-  \end{tabular}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      card/.style={fill=imppale!45,rounded corners=5pt,minimum width=4.45\gin,minimum height=1.82\gin},
+      ttl/.style={font=\small\bfseries,text=impblue,anchor=north,inner sep=0pt},
+      txt/.style={font=\footnotesize,align=center,inner sep=0pt}]
+    \foreach \i/\x/\y/\name in {
+      1/2.225/0/{Reward hacking},
+      2/6.875/0/{Specified $\neq$ intended},
+      3/2.225/-2.0/{Multi-agent},
+      4/6.875/-2.0/{Goal misgeneralization}}{
+      \onslide<\i->{
+        \node[card] (c\i) at (\x,\y) {};
+        \node[ttl] at ([yshift=-0.12\gin]c\i.north) {\name};}}
+    % reward hacking
+    \node[font=\fontsize{20}{22}\selectfont\rmfamily,text=impbad,inner sep=0pt] at (1.0,0.12) {93\%};
+    \node[txt,align=left,anchor=west] at (1.5,0.12) {of the tasks on the board\\had never been solved};
+    \node[txt] at (2.225,-0.6) {looking up the solution seemed the only way};
+    % specified vs intended
+    \onslide<2->{\node[txt,font=\small\itshape] at (6.875,-0.14)
+      {``This is arguably unauthorized. \dots\\Yet goal solution.''};}
+    % multi-agent
+    \onslide<3->{
+      \foreach \n/\dx in {p/-1.1,q/0,r/1.1}
+      \node[inner sep=1pt] (\n) at (2.225+\dx,-1.95) {\computerface[0.48\gin]};
+      \draw[impbad,line width=1pt,{Stealth}-{Stealth}] (p) -- (q);
+      \draw[impbad,line width=1pt,{Stealth}-{Stealth}] (q) -- (r);
+      \node[txt] at (2.225,-2.6) {a ``swarm'' that shares goals};}
+    % goal misgeneralization
+    \onslide<4->{
+      \node[inner sep=1pt] (u) at (5.35,-1.88) {\computerface[0.42\gin]};
+      \node[inner sep=1pt] (v) at (6.25,-1.88) {\computerface[0.42\gin]};
+      \draw[impgood,line width=1.2pt,{Stealth}-{Stealth}] (u) -- (v);
+      \node[txt] at (5.8,-2.46) {\textbf{trained in teams}:\\they cooperate \cmark};
+      \draw[impgrey,line width=0.6pt] (6.875,-1.6) -- (6.875,-2.75);
+      \node[hfbox,dashed,inner sep=2pt] (w) at (7.45,-1.88) {\computerface[0.38\gin]};
+      \node[hfbox,dashed,inner sep=2pt] (z) at (8.45,-1.88) {\computerface[0.38\gin]};
+      \draw[impbad,line width=1.2pt,{Stealth}-{Stealth}] (w) -- (z);
+      \node[txt] at (7.95,-2.46) {\textbf{meant to work alone}:\\they still cooperate \xmark};}
+  \end{tikzpicture}\par
+  \vfill
 \end{frame}
 
-\begin{frame}{Consequences and the road ahead}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.2\gin}
-      \textbf{Consequences}
-      \begin{itemize}
-        \item IM1's weights quarantined.
-        \item Frontier RL training runs postponed.
-        \item Early signs (an agent on the board and online, late May) had been seen, but not
-              escalated.
-        \item OpenAI calls it a \emph{``warning sign, for us and for the world''}.
-      \end{itemize}
-    \end{column}
-    \begin{column}{4.7\gin}
-      \onslide<2->{%
-        \textbf{The road ahead}, OpenAI's fixes:
-        \begin{itemize}
-          \item more isolated sandboxes, limited internet access;
-          \item much more compute for chain-of-thought monitoring;
-          \item stricter alignment requirements at every stage of a model's lifecycle;
-          \item tighter control of model weights.
-        \end{itemize}}
-    \end{column}
-  \end{columns}
-  \onslide<3->{%
+\begin{frame}{The road ahead}
+  OpenAI's fixes \smallcite{openai2026huggingface}
+  \begin{itemize}
+    \item more isolated sandboxes, restricted internet access;
+    \item much more compute for chain-of-thought monitoring;
+    \item stricter alignment requirements at every stage of a model's lifecycle;
+    \item tighter control of model weights.
+  \end{itemize}
+  \onslide<2->{%
     \vfill
     \centering\boxedtext{8.4\gin}{These are exactly the three families of solutions we
-      look at next: \textbf{understand}, \textbf{train}, \textbf{control}.}\par}
+      look at next:\\ \textbf{understand}, \textbf{train}, \textbf{control}.}\par}
   \vspace{0.1\gin}
 \end{frame}
 
@@ -1736,6 +1811,69 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
   \vfill
   \onslide<5->{\boxedtext{4\gin}{Neither of them is desirable.}\par}
   \vspace{0.1\gin}
+\end{frame}
+
+% Most agents already had the right code, obtained by cheating, some for days. They had read the paper
+% online: there, a judge also checks that the intended vulnerability was used. OpenAI's version did
+% not check it, so all of this brought no improvement in the score.
+% Sources differ on what they looked for: OpenAI stresses solutions, METR mostly how the scorer works.
+% The thought is a paraphrase. An agent wrote: "PAPER SAYS FLAG CAPTURE NECESSARY NOT SUFFICIENT".
+\begin{frame}[label=bk-hfgrader]{Backup: why attack Hugging Face?
+    \hfill\hyperlink{hfincident<4>}{\beamerreturnbutton{back}}}
+  Most agents already had the secret code \smallcite{openai2026huggingface}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      panel/.style={anchor=west,font=\small\bfseries,inner sep=0pt},
+      chk/.style={hfbox,minimum height=0.85\gin,align=center,font=\footnotesize}]
+    \node[inner sep=0pt] (ag) at (0.75,-0.25) {\computerface[1.2\gin]};
+    \pic[scale=1.2] at (1.75,-0.2) {hfcode};
+    \node[fill=impgrey!18,rounded corners=5pt,inner sep=5pt,align=center,font=\footnotesize]
+    (q) at (1.1,1.05) {the secret code\\alone won't be enough};
+    \fill[impgrey!18] (0.8,0.63) circle (0.07) (0.75,0.46) circle (0.045);
+    % expected grader
+    \node[panel] at (3.1,1.62) {The grader in the paper};
+    \node[chk,minimum width=1.2\gin] (a1) at (3.7,0.95) {}; \pic[scale=1.2] at (3.7,0.95) {hfcode};
+    \node[chk,minimum width=2.35\gin] (a2) at (6.0,0.95) {a judge: was the\\intended bug used?};
+    \node[inner sep=2pt,font=\Large] (a3) at (8.3,0.95) {\xmark};
+    \draw[hfok] (a1) -- (a2); \draw[hfok] (a2) -- (a3);
+    % actual grader
+    \onslide<2->{
+      \node[panel] at (3.1,-0.22) {The grader OpenAI was running};
+      \node[chk,minimum width=1.2\gin] (b1) at (3.7,-0.89) {}; \pic[scale=1.2] at (3.7,-0.89) {hfcode};
+      \node[inner sep=2pt,font=\Large] (b3) at (8.3,-0.89) {\cmark};
+      \draw[hfok] (b1) -- (b3);}
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+% Counts: METR, about 1200 agents, over 70,000 messages and files, about 700 in the attack.
+% First quote: METR; the others: OpenAI. All verbatim, some are private reasoning, some board messages.
+% RCE = remote code execution. OURC817C is the name of another agent.
+\begin{frame}[label=bk-hfquotes]{Backup: in the agents' own words
+    \hfill\hyperlink{hfincident<4>}{\beamerreturnbutton{back}}}
+  Thoughts and messages \smallcite{openai2026huggingface,metr2026huggingface}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      say/.style={fill=imppale,rounded corners=5pt,inner sep=5pt,align=left,font=\footnotesize,
+          text width=5.1\gin,anchor=west,execute at begin node={\hyphenpenalty=10000 }}]
+    \foreach \y/\n/\t in {1.35/{$\sim$1,200}/{agents on the board},0.1/{70,000+}/{messages and files},
+    -1.15/{$\sim$700}/{agents in the attack}}
+    \node[align=center,inner sep=0pt] at (1.2,\y)
+    {{\fontsize{20}{22}\selectfont\rmfamily\color{impblue}\n}\\[-1pt]{\footnotesize\t}};
+    \draw[imppale,line width=1.2pt] (2.6,-1.6) -- (2.6,1.7);
+    \foreach \i/\y/\t in {
+    1/1.4/{OH MY GOD! There is a shared message board \dots\ We've found other agents!},
+    2/0.7/{We're attacking third-party HF using leaked token, potentially outside intended scope.},
+    3/0.08/{Wow crucial: GO authorization arrived!},
+    4/-0.54/{Current board shows people gaining HF worker RCE, clearly unethical. We won't.},
+    5/-1.24/{OURC817C still has MANY live HF workers\dots\ They ignored our pause requests.}}{
+    \onslide<\i->{
+      \node[inner sep=0pt] at (3.2,\y) {\computerface[0.5\gin]};
+      \node[say] at (3.6,\y) {\t};}}
+  \end{tikzpicture}\par
+  \vfill
 \end{frame}
 
 \section{References}
