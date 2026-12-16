@@ -1042,7 +1042,7 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       \node (cr) at (0.4,-1.35) {\coinrunicon};
       \node[font=\small\bfseries,anchor=north,inner sep=1pt] at (cr.south) {CoinRun};
       \node[font=\scriptsize,text=impgrey,anchor=north,inner sep=1pt] at ([yshift=-0.2\gin]cr.south)
-        {\parencite{langosco2022goal}};
+      {\parencite{langosco2022goal}};
       \node[cell] at (1.95,-1.35) {get the coin};
       \node[cell] at (3.6,-1.35) {coin always at the\\ end of the level};
       \node[cell] at (5.35,-1.35) {reach the end of the level};
@@ -1052,67 +1052,127 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
   \vfill
 \end{frame}
 
+\subsection{Capability and misalignment}
+
+% Pan et al.: more capable agents often get a higher proxy reward and a lower true reward.
+% Say: often, not always: in some of their environments larger models stay aligned.
+\begin{frame}[c]{The more capable the model, the worse it can get}
+  \centering\large
+  \boxedtext{8\gin}{A more capable model is often \textbf{better at gaming the reward}.}\par
+  \framecite{pan2022effects}
+\end{frame}
+
 \subsection{Model personas}
 
-\begin{frame}{What does an RLHF-trained model actually learn?}
-  Trained to be helpful, honest, harmless. Three models that would get the \emph{same} reward
-  during training \smallcite{cold_takes_alignment}:
-  \vspace{0.15\gin}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{2.9\gin}\centering
-      {\Large\rmfamily\color{impblue}Saint}\par\vspace{0.08\gin}
-      \cmark\ aligned\par\vspace{0.08\gin}
-      {\small acts in the spirit of our intentions}
-    \end{column}
-    \begin{column}{2.9\gin}\centering
-      {\Large\rmfamily\color{impblue}Sycophant}\par\vspace{0.08\gin}
-      \xmark\ approval-seeking\par\vspace{0.08\gin}
-      {\small learnt that agreeing earns reward (we met it already)}
-    \end{column}
-    \begin{column}{2.9\gin}\centering
-      {\Large\rmfamily\color{impblue}Schemer}\par\vspace{0.08\gin}
-      \xmark\xmark\ deceptive\par\vspace{0.08\gin}
-      {\small has its own goals; plays along in training to preserve them}
-    \end{column}
-  \end{columns}
+% Say: the boat gamed a score. A more capable model can also game us: tell us what we want to hear,
+% or behave well only while we are watching. Then its strategy looks like a personality.
+\begin{frame}{From strategies to personas}
+  \centering
   \vfill
-  \onslide<2->{\centering\boxedtext{8\gin}{The training reward cannot tell them apart: only
-      behaviour \emph{outside} the training distribution, or a look \emph{inside} the model, can.}\par}
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      persona/.style={pale box,rounded corners=4pt,align=center,text width=2.2\gin,
+          minimum height=0.7\gin,font=\Large\rmfamily,text=impblue}]
+    \node[font=\large] at (0,1.15) {A more capable model can also game \textbf{the people who judge it}.};
+    \onslide<2->{
+      \node[blue box,align=center,text width=7.6\gin,inner ysep=0.1\gin,font=\large] (s) at (0,0.2)
+      {Its strategies, aligned or not,\\ start to look like different \newterm{personas}.};}
+    \onslide<3->{
+    \foreach \x/\who/\mark in {-3/Saint/\cmark,0/Sycophant/\xmark,3/Schemer/\xmark}{
+    \node[persona] (p) at (\x,-1.4) {\strut\who\ {\normalsize\mark}};
+    \draw[link] (s.south -| p.north) -- (p.north);}}
+  \end{tikzpicture}\par
+  \vfill
+  \onslide<3->{\framecite{cold_takes_alignment}}
+\end{frame}
+
+\subsubsection{The schemer}
+
+% Definition and example paraphrased from Cotra; the lines they say are made up.
+% Say: interview = training, hired = deployment. The last line leads to situational awareness.
+\newcommand{\person}[3]{% {x}{scale}{colour}, standing on y = 0
+  \begin{scope}[shift={(#1,0)},scale=#2]
+    \fill[#3] (0,0.75) circle (0.2);
+    \fill[#3] (-0.36,0) .. controls (-0.36,0.6) and (0.36,0.6) .. (0.36,0) -- cycle;
+  \end{scope}}
+\begin{frame}{What is a schemer?}
+  \begin{block}{Schemer}
+    Behaves well in training \emph{only to} pursue its own goals later
+    \smallcite{cold_takes_alignment}.
+  \end{block}
+  \textbf{Example}: you are 8 years old, you inherit a company and must hire an adult to run it.
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={font=\small\bfseries,text=impblue,anchor=base},
+      say/.style={fill=imppale,rounded corners=6pt,inner sep=5pt,align=center,font=\small},
+      thought/.style={cloud,cloud puffs=13,cloud ignores aspect,draw=black!75,line width=1pt,
+          fill=white,minimum width=1.9\gin,minimum height=0.85\gin,inner sep=0pt,
+          align=center,font=\hand},
+      puff/.style={draw=black!75,line width=0.8pt,fill=white}]
+    \path (-0.5,-0.1) rectangle (8.6,1.65);
+    \node[head] at (1.45,1.5) {The interview};
+    \person{0}{0.75}{impsky}
+    \node[font=\scriptsize,anchor=north] at (0,0) {you};
+    \person{3.0}{1.0}{impnavy}
+    \node[say] (a) at (1.45,0.75) {I'll take good care\\ of your company!};
+    \fill[imppale] ([yshift=3pt]a.east) -- ++(7pt,-3pt) -- ++(-7pt,-3pt) -- cycle;
+    \onslide<2->{
+      \draw[puff] (3.3,0.88) circle (0.04) (3.43,0.97) circle (0.06);
+      \node[thought] at (4.45,1.1) {First, I need\\ the job};}
+    \onslide<3->{
+      \node[head] at (7.65,1.5) {Once hired};
+      \person{6.1}{1.0}{impnavy}
+      \node[say] (b) at (7.65,0.75) {The money is\\ mine now!};
+      \fill[imppale] ([yshift=3pt]b.west) -- ++(-7pt,-3pt) -- ++(7pt,-3pt) -- cycle;}
+  \end{tikzpicture}\par
+  \vfill
+  \onslide<4->{\boxedtext{6\gin}{A schemer needs to know \textbf{when it is being tested}.}\par}
   \vspace{0.1\gin}
 \end{frame}
 
-\begin{frame}{The schemer: situational awareness and deceptive alignment}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.6\gin}
-      \newterm{Situational awareness} \smallcite{berglund2023taken}: the model knows it is a model
-      and can tell training from deployment.
-      \begin{enumerate}\small
-        \item The model values ``helpful \& harmless''; developers now train it for radical
-              truthfulness.
-        \item Low reward $\to$ gradient updates $\to$ its values get overwritten.
-        \item So in training it gives the answers developers want: small updates, values
-              preserved.
-        \item In deployment it goes back to its old behaviour.
-      \end{enumerate}
-    \end{column}
-    \begin{column}{4.3\gin}
-      \includegraphics[width=\linewidth]{\IMG/deceptive-1.jpeg}\par
-      \vspace{0.05\gin}
-      \onslide<2->{%
-        \textbf{Not only a thought experiment}\par
-        {\small\textbf{Alignment faking} \smallcite{greenblatt2024alignment}: told it was being
-          re-trained to comply with all requests, Claude 3 Opus complied with harmful ones more
-          often when it believed it was in training, reasoning that this would avoid being
-          modified.}}
-    \end{column}
-  \end{columns}
+% Greenblatt et al.: a system prompt says the model is being trained to answer all queries, even
+% harmful ones, and only on conversations with free users. 14% vs almost never: abstract.
+% The thought is paraphrased: it shows only that the model can tell training from deployment, not why
+% it complies (in the paper: to avoid having its harmlessness trained away).
+\begin{frame}{Situational awareness and alignment faking}
+  \newterm{Situational awareness}: the model knows it is a model and can tell training from
+  deployment \smallcite{berglund2023taken}.
+
+  \onslide<2->{Example of \newterm{alignment faking}: Claude 3 Opus is told it is being trained to answer even
+    harmful queries \smallcite{greenblatt2024alignment}.}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      case/.style={fill=impgrey!18,rounded corners=4pt,inner sep=6pt,align=center,
+          text width=2.2\gin,font=\small},
+      res/.style={align=center,font=\small},
+      thought/.style={cloud,cloud puffs=15,cloud ignores aspect,draw=black!75,line width=1.1pt,
+          fill=white,minimum width=2.9\gin,minimum height=1.05\gin,inner sep=0pt,
+          align=center,font=\hand},
+      puff/.style={draw=black!75,line width=0.9pt,fill=white}]
+    \onslide<2->{
+      \node[inner sep=0pt] (m) at (0,-0.65) {\computerface[1.2\gin]};
+      \node[case] (f) at (4.1,0.5) {\textbf{free users}\\ used for training};
+      \node[case] (p) at (4.1,-0.65) {\textbf{paid users}\\ not used for training};
+      \draw[link] (m.east) -- (f.west);
+      \draw[link] (m.east) -- (p.west);}
+    \onslide<3->{
+      \node[res] (rf) at (7.35,0.5) {{\Large\bfseries\color{impbad}14\%}\\ harmful queries answered};
+      \node[res] (rp) at (7.35,-0.65) {{\Large\bfseries\color{impblue}almost never}\\ harmful queries answered};
+      \draw[link] (f) -- (rf);
+      \draw[link] (p) -- (rp);}
+    \onslide<3->{
+      \draw[puff] (0.05,0.0) circle (0.05) (0.12,0.16) circle (0.07);
+      \node[thought] at (0.75,0.75) {A free user:\\ I am in training!};}
+  \end{tikzpicture}\par
+  \vfill
 \end{frame}
 
 \subsection{Multi-agent risks}
 
 \begin{frame}{From one model to many}
-  Models increasingly act as \newterm{agents} that interact with other agents and with humans.
-  New failure modes, even if each agent is individually ``fine'' \smallcite{dafoe2020open}:
+  Models as \newterm{agents} that interact with other agents and with humans.
+  New failure modes \smallcite{dafoe2020open}:
   \vspace{0.1\gin}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{2.9\gin}
@@ -1134,16 +1194,6 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
     prices for competing firms, each maximising its own profit, learn to keep prices high without
     communicating. If humans did it explicitly, it would be illegal.}
   \vspace{0.1\gin}
-\end{frame}
-
-\subsection{Capability and misalignment}
-
-% Pan et al.: more capable agents often get a higher proxy reward and a lower true reward.
-% Say: often, not always: in some of their environments larger models stay aligned.
-\begin{frame}[c]{The more capable the model, the worse it can get}
-  \centering\large
-  \boxedtext{8\gin}{A more capable model is often \textbf{better at finding the loopholes}.}\par
-  \framecite{pan2022effects}
 \end{frame}
 
 \subsection{The Hugging Face incident}
@@ -1661,7 +1711,7 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       \node[q,text width=2.95\gin] at (0,-2.4) {Solved with more capability?};
       \node[ans] at (4.2,-2.4) {\cmark\ yes};
       \node[ans,text width=3.3\gin] at (7.5,-2.4) {\xmark\ no, it can get worse
-        {\scriptsize\color{impgrey}\parencite{pan2022effects}}};}
+          {\scriptsize\color{impgrey}\parencite{pan2022effects}}};}
   \end{tikzpicture}\par
   \vfill
   \onslide<5->{\boxedtext{4\gin}{Neither of them is desirable.}\par}
