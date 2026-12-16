@@ -384,34 +384,37 @@
 
 % \spc{name}: special chat token <|name|>
 \newcommand{\spc}[1]{{\ttfamily\bfseries\footnotesize\color{impblue}<|#1|>}}
+\definecolor{imprew}{HTML}{F2B84B}    % reward model
 % styles shared by the two post-training recap diagrams
 \tikzset{
-  recap/.style={x=\gin,y=\gin,every node/.style={inner sep=0.04\gin}},
-  lm/.style={fill=impnavy,text=white,rounded corners=3pt,align=center,
-      minimum width=1.6\gin,minimum height=0.46\gin},
-  rew/.style={lm,fill=impsky!45,text=impnavy},
-  pol/.style={lm,fill=impblue},
-  ar/.style={-{Stealth},impblue,line width=1.1pt},
-  how/.style={font=\small,text=impgrey,above=1pt},
-  stp/.style={anchor=west,align=left,text width=2.5\gin}}
+recap/.style={x=\gin,y=\gin,every node/.style={inner sep=0.04\gin}},
+lm/.style={fill=impnavy,text=white,rounded corners=3pt,align=center,
+    minimum width=1.6\gin,minimum height=0.46\gin},
+rmbox/.style={draw=imprew!85!black,fill=imprew!35},
+rew/.style={lm,fill=imprew,text=impnavy},
+pol/.style={lm,fill=impblue},
+ar/.style={-{Stealth},impblue,line width=1.1pt},
+how/.style={font=\small,text=impgrey,above=1pt},
+prefs/.style={pale box,align=center,font=\small,text=impnavy,inner sep=0.07\gin},
+stp/.style={anchor=west,align=left,text width=2.5\gin}}
 
-% \lmbox{node}{x}{y}{title}{stage/fill/text,...}: a language model (outer box, fixed height)
+% \lmbox[outer box options]{node}{x}{y}{title}{stage/fill/text,...}: a language model (outer box, fixed height)
 % holding the training stages it went through; the stages share the height equally
 \newcommand{\stPre}{pre-training/impnavy/white}
 \newcommand{\stSFT}{instruction tuning/impblue/white}
-\newcommand{\stRM}{preferences/impsky!45/impnavy}
+\newcommand{\stRM}{reward modelling/imprew/impnavy}
 \newcommand{\stRL}{RL/impgood/white}
-\newcommand{\lmbox}[5]{%
+\newcommand{\lmbox}[6][]{%
   \node[draw=impnavy,fill=white,line width=1pt,rounded corners=3pt,inner sep=0pt,
-    minimum width=1.45\gin,minimum height=1.0\gin] (#1) at (#2,#3) {};
-  \node[font=\small\bfseries,text=impnavy,inner sep=0pt] at (#2,{#3+0.36}) {#4};
-  \edef\lmstages{#5}%
+    minimum width=1.45\gin,minimum height=1.0\gin,#1] (#2) at (#3,#4) {};
+  \node[font=\small\bfseries,text=impnavy,inner sep=0pt] at (#3,{#4+0.36}) {#5};
+  \edef\lmstages{#6}%
   \foreach \t/\f/\c [count=\n] in \lmstages {\xdef\lmcount{\n}}
   \foreach \t/\f/\c [count=\n] in \lmstages {
     \pgfmathsetmacro{\lmh}{(0.69-0.03*(\lmcount-1))/\lmcount}
     \node[fill=\f,text=\c,rounded corners=1.5pt,inner sep=0pt,font=\scriptsize\bfseries,
       minimum width=1.35\gin,minimum height=\lmh\gin]
-      at (#2,{#3-0.45+\lmh/2+(\n-1)*(\lmh+0.03)}) {\t};}}
+    at (#3,{#4-0.45+\lmh/2+(\n-1)*(\lmh+0.03)}) {\t};}}
 
 \begin{frame}{Instruction tuning}
   \centering
@@ -420,29 +423,29 @@
     \useasboundingbox (0,0.75) rectangle (9.1,-3.1);
     % training: demonstrations are written with special chat tokens
     \node[card] (d) at (0,0.2)
-      {\spc{user} Which is the capital of Italy?\\
-        \spc{assistant} The capital of Italy is Rome. \spc{end}};
-    \lmbox{m}{6.05}{0.2}{pre-trained LM}{\stPre}
+    {\spc{user} Which is the capital of Italy?\\
+      \spc{assistant} The capital of Italy is Rome. \spc{end}};
+    \lmbox{m}{6.05}{0.2}{LM}{\stPre}
     \lmbox{o}{8.35}{0.2}{LM $\pi_{\text{SFT}}$}{\stPre,\stSFT}
     \draw[ar] (d) -- (m);
     \draw[ar] (m) -- node[how] {train} (o);
     % effect: without and with the chat tokens
     \uncover<2->{
-      \draw[impblue!40] (0,-0.5) -- (9.1,-0.5);
-      \node[card] (q) at (0,-1.2) {Which is the capital of Italy?};
-      \lmbox{b}{4.15}{-1.2}{pre-trained LM}{\stPre}
-      \node[anchor=west,align=left,font=\small] (bo) at (5.3,-1.2)
-        {Which is the capital of France? Which is\dots\\ {\color{impgrey}continues the text}};
-      \draw[ar] (q) -- (b);
-      \draw[ar] (b) -- (bo);}
+    \draw[impblue!40] (0,-0.5) -- (9.1,-0.5);
+    \node[card] (q) at (0,-1.2) {Which is the capital of Italy?};
+    \lmbox{b}{4.15}{-1.2}{LM}{\stPre}
+    \node[anchor=west,align=left,font=\small] (bo) at (5.3,-1.2)
+    {Which is the capital of France? Which is\dots\\ {\color{impgrey}continues the text}};
+    \draw[ar] (q) -- (b);
+    \draw[ar] (b) -- (bo);}
     \uncover<3->{
-      \node[card] (c) at (0,-2.45) {\spc{user} Which is the capital of Italy?\\ \spc{assistant}};
-      \lmbox{a}{4.55}{-2.45}{LM $\pi_{\text{SFT}}$}{\stPre,\stSFT}
-      \node[anchor=west,align=left,font=\small] (ao) at (5.55,-2.45)
-        {The capital of Italy is Rome. \spc{end}\\
-          {\color{impgrey}after \spc{assistant}, an answer follows}};
-      \draw[ar] (c) -- (a);
-      \draw[ar] (a) -- (ao);}
+    \node[card] (c) at (0,-2.45) {\spc{user} Which is the capital of Italy?\\ \spc{assistant}};
+    \lmbox{a}{4.55}{-2.45}{LM $\pi_{\text{SFT}}$}{\stPre,\stSFT}
+    \node[anchor=west,align=left,font=\small] (ao) at (5.55,-2.45)
+    {The capital of Italy is Rome. \spc{end}\\
+    {\color{impgrey}after \spc{assistant}, an answer follows}};
+    \draw[ar] (c) -- (a);
+    \draw[ar] (a) -- (ao);}
   \end{tikzpicture}\par
 \end{frame}
 
@@ -460,7 +463,7 @@
     \fill[impnavy] (7.15,0.19) circle (0.12);
     \fill[impnavy] (6.94,-0.17) arc (180:0:0.21) -- cycle;
     \node[font=\scriptsize] at (7.15,-0.31) {annotator};
-    \node (pr) at (8.45,0) {$y_1 \succ y_2$};
+    \node[prefs] (pr) at (8.45,0) {\textbf{preferences}\\ $(x,\ y_1 \succ y_2)$};
     \draw[ar] (p) -- (m);
     \draw[ar] (m.east) -- (ya.west);
     \draw[ar] (m.east) -- (yb.west);
@@ -471,24 +474,25 @@
     \uncover<2->{
       \draw[impblue!40] (0,-0.67) -- (9.1,-0.67);
       \node[stp] at (0,-1.33) {{\color{impblue}\bfseries 2. Reward model}\\ learn the preferences};
-      \node (pd) at (2.7,-1.33) {$y_1 \succ y_2$};
-      \lmbox{l}{4.1}{-1.33}{pre-trained LM}{\stPre}
-      \draw[ar] (pd) -- (l);
-      \lmbox{r}{8.35}{-1.33}{LM $r_\phi$}{\stPre,\stRM}
+      % the preferences are data, not a training stage: a separate ingredient
+      \node[prefs] at (2.97,-1.33) {\textbf{preferences}\\ $(x,\ y_1 \succ y_2)$};
+      \node at (3.7,-1.33) {+};
+      \lmbox{l}{4.55}{-1.33}{LM}{\stPre}
+      \lmbox[rmbox]{r}{8.35}{-1.33}{LM $r_\phi(x,y)$}{\stPre,\stRM}
       \draw[ar] (l) -- node[how] {supervised learning} node[how,below=1pt]
-        {Bradley--Terry\enspace\hyperlink{bk-bt}{\beamerbutton{details}}} (r);}
+      {Bradley--Terry\enspace\hyperlink{bk-bt}{\beamerbutton{details}}} (r);}
     % 3. RL
     \uncover<3->{
       \draw[impblue!40] (0,-1.99) -- (9.1,-1.99);
-      \node[stp] at (0,-2.67) {{\color{impblue}\bfseries 3. RL}\\ maximise the reward};
-      \lmbox{rr}{2.85}{-2.66}{LM $r_\phi$}{\stPre,\stRM}
+      \node[stp] at (0,-2.67) {{\color{impblue}\bfseries 3. RL}\\ maximise $r_\phi$};
+      \lmbox[rmbox]{rr}{2.85}{-2.66}{LM $r_\phi(x,y)$}{\stPre,\stRM}
       \node at (3.7,-2.66) {+};
       \lmbox{s}{4.55}{-2.66}{LM $\pi_{\text{SFT}}$}{\stPre,\stSFT}
       \lmbox{f}{8.35}{-2.66}{LM $\pi_\theta$}{\stPre,\stSFT,\stRL}
       \draw[ar] (s) -- node[how] {PPO\enspace\hyperlink{bk-ppo}{\beamerbutton{details}}}
-        node[how,below=1pt] {staying close to $\pi_{\text{SFT}}$} (f);
-      \node[anchor=east,inner sep=0pt] at (9.1,-3.3)
-        {\hyperlink{bk-dpo}{\beamerbutton{can we skip the reward model? DPO}}};}
+      node[how,below=1pt] {staying close to $\pi_{\text{SFT}}$} (f);
+      \node[anchor=east,inner sep=0pt] at (9.1,-3.37)
+      {\hyperlink{bk-dpo}{\beamerbutton{can we skip the reward model? DPO}}};}
   \end{tikzpicture}\par
 \end{frame}
 
@@ -1264,7 +1268,7 @@
               ($A_t<0$) reward than expected? A \emph{value model} gives the expectation.
         \item \textbf{Update}: make good tokens likelier, bad ones less likely, within limits:
               \[ \max_\theta\ \mathbb{E}_t\big[\min\big(\rho_t A_t,\
-                \mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)\,A_t\big)\big],
+                  \mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)\,A_t\big)\big],
                 \ \rho_t = \tfrac{\pi_\theta(y_t \mid x,\,y_{<t})}{\pi_{\text{old}}(y_t \mid x,\,y_{<t})} \]
         \item \textbf{Repeat} with the updated policy.
       \end{enumerate}
