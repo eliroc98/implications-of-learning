@@ -334,7 +334,7 @@
   \boxedtext{7.0\gin}{The corpus reflects \emph{historical} imbalances, not a neutral reality.}\par
 \end{frame}
 
-\subsubsection{Why they happen}
+\subsubsection{Why we have failure modes}
 
 \begin{frame}{Hallucination}
   \centering
@@ -363,11 +363,17 @@
 \end{frame}
 
 \begin{frame}[c]{Correlation vs causation}
-  \centering
-  \includegraphics[width=2.7\gin]{\IMG/seagull-correlation.png}\par
-  \vspace{0.02\gin}
-  \boxedtext{8.6\gin}{Models learn \newterm{correlations}, which are \textbf{not always}
-    cause-and-effect relationships.}\par
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{4.2\gin}
+      \centering
+      \includegraphics[height=3.95\gin]{\IMG/seagull-correlation.png}
+    \end{column}
+    \begin{column}{4.6\gin}
+      \centering\large
+      \boxedtext{4.4\gin}{Models learn \newterm{correlations}, which are \textbf{not always}
+        cause-and-effect relationships.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \subsection{Post-training}
