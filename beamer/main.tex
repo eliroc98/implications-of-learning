@@ -622,28 +622,35 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \par\onslide<2->{\dots\ but this autonomy makes us \newterm{lose control over their predictive
       strategies}.}
 
-  \onslide<3->{%
-    \begin{itemize}
-      \item We do not know \emph{which} strategy the model has learnt.
-      \item Many strategies fit the training data equally well \smallcite{rudin2019stop}:
-            \begin{itemize}
-              \item some are implausible (and we can rule them out),
-              \item many are plausible,
-              \item among the plausible ones, some are good and some are bad.
-            \end{itemize}
-      \item The loss cannot tell them apart. Often, neither can our tests.
-    \end{itemize}}
+  \onslide<3->{We do not know \emph{which} strategy the model has learnt.}
 \end{frame}
 
-\mainpointframe{Same loss, different strategies.\\[0.3em] Which one did the model pick?}
-{\small Pre-training: correlations, not causes.\par\vspace{0.4em}
-  Post-training: preferences, not intentions.\par\vspace{0.4em}
+\mainpointframe{We choose the data and the loss.\\[0.3em] The model finds its own strategy.}
+{\small\setbeamercolor{itemize item}{fg=impsky}\setbeamercolor{itemize/enumerate body}{fg=implight}%
+  \begin{itemize}\setlength{\itemsep}{0.4em}
+    \item Pre-training rewards what is \textbf{likely}, not what is true.
+    \item Post-training rewards what people \textbf{prefer}, not what is correct.
+    \item Users expect a \textbf{human}, or a perfect machine.
+  \end{itemize}
+  \vspace{0.4em}
   $\Rightarrow$ the \textbf{alignment problem}.}
 
 % =============================================================================
 \section[The alignment problem]{The Alignment Problem}
 % =============================================================================
 \sectionframe{When what we \emph{specify}\\is not what we \emph{intend}}
+
+\begin{frame}[c]{Same data, many strategies}
+  \begin{itemize}
+    \item Many strategies fit the training data equally well \smallcite{rudin2019stop}:
+          \begin{itemize}
+            \item some are implausible (and we can rule them out),
+            \item many are plausible,
+            \item among the plausible ones, some are good and some are bad.
+          \end{itemize}
+    \item The loss cannot tell them apart. Often, neither can our tests.
+  \end{itemize}
+\end{frame}
 
 \subsection{Many ways to get a good grade}
 
