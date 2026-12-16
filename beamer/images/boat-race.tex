@@ -1,0 +1,30 @@
+% Macros for the CoastRunners slides. The drawings are pages of boat-race.pdf
+% (source and build command: boat-race-src.tex).
+%   \boatimg[width]{slow|fast|loop}{step}   step = 1..6
+%   \flagimg[width]{train|test}             hypothetical "reach the flag" variant
+\makeatletter
+\def\boat@slow{0}\def\boat@fast{6}\def\boat@loop{12}
+\def\boat@train{19}\def\boat@test{20}
+\newcommand{\boatimg}[3][6.2\gin]{%
+  \edef\boat@page{\the\numexpr\csname boat@#2\endcsname+#3\relax}%
+  \includegraphics[width=#1,page=\boat@page]{\IMG/boat-race.pdf}}
+\newcommand{\flagimg}[2][2.1\gin]{%
+  \includegraphics[width=#1,page=\csname boat@#2\endcsname]{\IMG/boat-race.pdf}}
+\makeatother
+
+% \boatframe{slow|fast|loop}{frame title}{label}{description}{verdict, shown on the last step}
+\newcommand{\boatframe}[5]{%
+  \begin{frame}[c]{#2}
+    \begin{columns}[c,totalwidth=\textwidth]
+      \begin{column}{6.2\gin}
+        \boatimg[6.2\gin]{#1}{\insertoverlaynumber}
+      \end{column}
+      \begin{column}{2.7\gin}
+        \raggedright
+        #3\par
+        {\small #4\par}
+        \vspace{0.08\gin}
+        \uncover<6>{\small #5}
+      \end{column}
+    \end{columns}
+  \end{frame}}

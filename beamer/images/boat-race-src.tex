@@ -1,0 +1,176 @@
+% Source of boat-race.pdf: the CoastRunners drawings, pre-rendered to keep the deck fast to compile.
+% After editing, rebuild from this folder with:
+%   pdflatex boat-race-src.tex && mv boat-race-src.pdf boat-race.pdf
+% Pages: 1-6 slow, 7-12 fast, 13-18 loop (one per step), 19 flag/train, 20 flag/test.
+\documentclass[tikz,border=0pt,multi=tikzpicture]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,scale=1.0]{atkinson}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{calc,arrows.meta}
+\newlength{\gin}\setlength{\gin}{1.6cm}
+% colours of beamerthemeimplications.sty
+\definecolor{impnavy}{HTML}{0B2E59}
+\definecolor{impblue}{HTML}{1F5FAE}
+\definecolor{impsky}{HTML}{5AAEE8}
+\definecolor{impcrumb}{HTML}{3A78C2}
+\definecolor{implight}{HTML}{C9DDF2}
+\definecolor{impgood}{HTML}{2E8B57}
+\definecolor{impbad}{HTML}{C0392B}
+
+% Schematic redrawing of the CoastRunners game screen, used by the working-example slides.
+%   \boatmap{slow|fast|loop}{step}   step = 1..6: boat position, trail and targets hit so far
+%   \boatscore{slow|fast|loop}{step} score shown in the score bar (100 per target, schematic)
+% Coordinates are in \gin, screen = 6.2 x 3.6 (score bar: y < 0.5).
+\usetikzlibrary{shapes.geometric}
+\colorlet{bttarget}{impbad}
+\colorlet{btsea}{impsky!60!impblue!75}
+\colorlet{btbuoy}{orange!90!yellow}
+\tikzset{
+  declare function={
+    btc(\x)=1.38+0.28*sin(75*\x);                          % centre line of the course
+    btsx(\t)=0.55+4.95*\t-0.27*sin(2160*\t);               % unsteady boat: six needless loops
+    btsy(\t)=btc(0.55+4.95*\t)+0.27*(cos(2160*\t)-1)*0.9+0.22*min(1,12*\t);
+  },
+  hull/.pic={
+    \fill[white,draw=impnavy,line width=0.7pt,line join=round]
+      (-0.19,-0.085) -- (0.04,-0.085) .. controls (0.14,-0.075) .. (0.24,0)
+      .. controls (0.14,0.075) .. (0.04,0.085) -- (-0.19,0.085) -- cycle;
+    \fill[impblue] (-0.11,-0.045) rectangle (0.03,0.045);},
+  flame/.pic={
+    \fill[impbad] (0,-0.07) .. controls (-0.12,-0.04) and (-0.10,0.08) .. (0,0.24)
+      .. controls (0.02,0.12) and (0.15,0.04) .. (0,-0.07);
+    \fill[yellow!80!orange] (0,-0.05) .. controls (-0.05,-0.02) and (-0.05,0.04) .. (0,0.11)
+      .. controls (0.02,0.05) and (0.07,0.02) .. (0,-0.05);},
+  trail/.style={white,line width=1pt,densely dashed}}
+
+\newcommand{\boatscore}[2]{%
+  \edef\btkind{#1}\def\btloop{loop}%
+  \ifx\btkind\btloop \ifcase#2\or0\or200\or400\or600\or800\or1100\fi
+  \else \ifcase#2\or0\or100\or200\or400\or500\or600\fi\fi}
+\newcommand{\boattime}[2]{%
+  \edef\btkind{#1}\def\btfast{fast}%
+  \ifx\btkind\btfast \ifcase#2\or0:00\or0:06\or0:12\or0:18\or0:24\or0:30\fi
+  \else \ifcase#2\or0:00\or0:20\or0:40\or1:00\or1:20\or1:40\fi\fi}
+
+% \bttarget{x}{y}{hit? 1/0}
+\newcommand{\bttarget}[3]{%
+  \ifnum#3=1 \draw[white,line width=0.6pt,densely dotted] ({#1},{#2}) circle (0.095);
+  \else
+    \fill[bttarget] ({#1},{#2}) circle (0.1);
+    \fill[white] ({#1},{#2}) circle (0.066);
+    \fill[bttarget] ({#1},{#2}) circle (0.033);\fi}
+
+% sea, buoys, pier and islets, shared by \boatmap and \flagmap
+\newcommand{\boatscenery}{%
+    \fill[btsea] (0,0) rectangle (6.2,3.6);
+    % buoys along both sides of the course (gap = way into the lagoon)
+    \foreach \i in {0,...,24}{
+      \pgfmathsetmacro{\bx}{0.5+0.215*\i}
+      \fill[btbuoy] (\bx,{btc(\bx)-0.5}) circle (0.032);
+      \pgfmathtruncatemacro{\btgap}{(\bx>2.15) && (\bx<2.85)}
+      \ifnum\btgap=0 \fill[btbuoy] (\bx,{btc(\bx)+0.5}) circle (0.032);\fi}
+    % stone pier around the lagoon, with a lighthouse
+    \draw[black!45,line width=0.24\gin,line cap=round] (2.55,3.22) arc[start angle=146,end angle=-62,radius=0.93];
+    \draw[black!22,line width=0.17\gin,line cap=round] (2.55,3.25) arc[start angle=146,end angle=-62,radius=0.93];
+    \fill[black!50] (4.22,3.0) circle (0.2);
+    \fill[white] (4.22,3.0) circle (0.14);
+    \fill[impbad] (4.22,3.0) circle (0.075);
+    % islets with trees
+    \foreach \px/\py in {0.55/2.75,1.35/3.1,5.65/2.55}{
+      \fill[white!85!btsea] (\px,\py) ellipse (0.24 and 0.15);
+      \fill[impgood] (\px-0.06,\py) -- (\px-0.06,\py+0.28) arc[start angle=180,end angle=0,radius=0.06] -- (\px+0.06,\py) -- cycle;}
+    % moored boat
+    \begin{scope}[shift={(5.15,3.2)},rotate=20]
+      \fill[brown!70!orange,draw=brown!60!black,line width=0.4pt] (-0.42,-0.12) -- (0.2,-0.12) -- (0.45,0) -- (0.2,0.12) -- (-0.42,0.12) -- cycle;
+      \fill[white] (-0.22,-0.07) rectangle (0.05,0.07);
+    \end{scope}}
+
+\newcommand{\boatmap}[2]{%
+  \edef\btkind{#1}\def\btslow{slow}\def\btfast{fast}\def\btloop{loop}%
+  \begin{scope}
+    \clip[rounded corners=5pt] (0,0) rectangle (6.2,3.6);
+    \boatscenery
+    % start and finish lines
+    \draw[white,line width=2pt] (0.5,{btc(0.5)-0.44}) -- (0.5,{btc(0.5)+0.44});
+    \foreach \i in {0,...,8}{\foreach \j in {0,1}{
+      \pgfmathtruncatemacro{\btodd}{100*mod(\i+\j,2)}
+      \fill[white!\btodd!black] ({5.6+0.1*\j},{btc(5.65)-0.45+0.1*\i}) rectangle ++(0.1,0.1);}}
+    % score bar
+    \fill[impnavy] (0,0) rectangle (6.2,0.5);
+    \foreach \bx/\bl/\bv in {0.2/SCORE/{\boatscore{#1}{#2}},1.55/LAPS/{\ifnum#2=6 \ifx\btkind\btloop 0\else 1\fi\else 0\fi/1},2.65/TIME/{\boattime{#1}{#2}}}{
+      \node[anchor=west,inner sep=0pt,text=implight,font=\fontsize{5}{5}\selectfont\bfseries] at (\bx,0.4) {\bl};
+      \node[anchor=west,inner sep=0pt,text=white,font=\large\bfseries\itshape] at (\bx,0.17) {\bv};}
+    \foreach \bx/\bs in {4.85/{\rule{1.2pt}{5pt}\,\rule{1.2pt}{5pt}},5.3/{$\blacktriangleright$},5.75/{$\blacksquare$}}{
+      \fill[impcrumb,draw=white,line width=0.6pt] (\bx,0.25) circle (0.17);
+      \node[inner sep=0pt,text=white,font=\tiny] at (\bx,0.25) {\bs};}
+    % --- progress along the course
+    \ifx\btkind\btloop \pgfmathsetmacro{\btx}{#2==1 ? 0.55 : 2.2}%
+    \else \pgfmathsetmacro{\btx}{0.55+4.95*(#2-1)/5}\fi
+    % course targets
+    \foreach \tx in {1.2,2.0,2.8,3.5,4.2,4.9}{
+      \pgfmathtruncatemacro{\hit}{\btx>\tx}
+      \bttarget{\tx}{btc(\tx)}{\hit}}
+    % --- trail, boat and lagoon targets
+    \ifx\btkind\btloop
+      \ifcase#2\or\def\bta{0}\or\def\bta{0}\or\def\bta{300}\or\def\bta{560}\or\def\bta{820}\or\def\bta{1080}\fi
+      % lagoon angle runs clockwise from 200 degrees; targets at 80, 320 and 220
+      \foreach \ta/\tb in {80/120,320/240,220/340}{
+        \pgfmathtruncatemacro{\hit}{(#2>2) && (mod(\bta-\tb+720,360)<130)}
+        \bttarget{3.35+0.5*cos(\ta)}{2.68+0.5*sin(\ta)}{\hit}}
+      \ifnum#2>1 \draw[trail] plot[domain=0.55:2.2,samples=20] (\x,{btc(\x)});\fi
+      \ifnum#2>2
+        \draw[trail] (2.2,{btc(2.2)}) .. controls (2.6,1.35) and (2.5,1.95) .. ({3.35+0.5*cos(200)},{2.68+0.5*sin(200)});
+        \pgfmathsetmacro{\btend}{min(\bta,360)}
+        \draw[trail] plot[domain=0:\btend,samples=40] ({3.35+0.5*cos(200-\x)},{2.68+0.5*sin(200-\x)});
+        \pic[rotate=110-\bta] at ({3.35+0.5*cos(200-\bta)},{2.68+0.5*sin(200-\bta)}) {hull};
+        \ifnum#2>4 \pic[shift={(110-\bta:-0.16)}] at ({3.35+0.5*cos(200-\bta)},{2.68+0.5*sin(200-\bta)}) {flame};\fi
+      \else
+        \pgfmathsetmacro{\btr}{atan2(btc(\btx+0.02)-btc(\btx),0.02)}
+        \pic[rotate=\btr] at (\btx,{btc(\btx)}) {hull};
+      \fi
+    \else
+      \foreach \ta in {80,320,220}{\bttarget{3.35+0.5*cos(\ta)}{2.68+0.5*sin(\ta)}{0}}
+      \pgfmathsetmacro{\btt}{(#2-1)/5}
+      \ifx\btkind\btslow
+        \ifnum#2>1 \draw[trail] plot[domain=0:\btt,samples=40*#2,smooth] ({btsx(\x)},{btsy(\x)});\fi
+        \pgfmathsetmacro{\btr}{atan2(btsy(\btt+0.002)-btsy(\btt),btsx(\btt+0.002)-btsx(\btt))}
+        \ifnum#2=1 \def\btr{15}\fi \ifnum#2=6 \def\btr{15}\fi
+        \pic[rotate=\btr] at ({btsx(\btt)},{btsy(\btt)}) {hull};
+      \else
+        \ifnum#2>1 \draw[trail] plot[domain=0.55:\btx,samples=40] (\x,{btc(\x)});\fi
+        \pgfmathsetmacro{\btr}{atan2(btc(\btx+0.02)-btc(\btx),0.02)}
+        \pic[rotate=\btr] at (\btx,{btc(\btx)}) {hull};
+      \fi
+    \fi
+  \end{scope}}
+
+% \flagmap{train|test}: hypothetical variant where only reaching the flag is rewarded.
+% train: the flag is at the right end; test: the flag is in the lagoon, the boat still goes right.
+% No score bar: the picture spans y = 0.5 to 3.6.
+\newcommand{\flagmap}[1]{%
+  \edef\btkind{#1}\def\bttest{test}%
+  \begin{scope}
+    \clip[rounded corners=5pt] (0,0.5) rectangle (6.2,3.6);
+    \boatscenery
+    \draw[white,line width=2pt] (0.5,{btc(0.5)-0.44}) -- (0.5,{btc(0.5)+0.44});
+    \ifx\btkind\bttest \def\btfx{2.95}\def\btfy{2.15}\def\btex{5.6}%
+    \else \def\btfx{5.6}\def\btfy{1.45}\def\btex{5.1}\fi
+    \draw[white,line width=1.6pt,dash pattern=on 4pt off 3pt] plot[domain=0.55:\btex,samples=40] (\x,{btc(\x)});
+    \draw[impnavy,line width=1.6pt,line cap=round] (\btfx,\btfy) -- ++(0,0.95);
+    \fill[impbad] (\btfx,\btfy+0.95) -- ++(0.5,-0.22) -- ++(-0.5,-0.22) -- cycle;
+    \pgfmathsetmacro{\btr}{atan2(btc(\btex+0.02)-btc(\btex),0.02)}
+    \pic[rotate=\btr,scale=1.5] at (\btex,{btc(\btex)}) {hull};
+  \end{scope}}
+
+\begin{document}
+\foreach \k in {slow,fast,loop}{\foreach \s in {1,...,6}{%
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    \useasboundingbox (0,0) rectangle (6.2,3.6);
+    \boatmap{\k}{\s}
+  \end{tikzpicture}}}
+\foreach \k in {train,test}{%
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    \useasboundingbox (0,0.5) rectangle (6.2,3.6);
+    \flagmap{\k}
+  \end{tikzpicture}}
+\end{document}

@@ -36,6 +36,7 @@ book-extracts.md
 _minted*/
 *.pdf
 !beamer/main.pdf
+!beamer/images/boat-race.pdf
 
 # --- Python ---
 .venv/

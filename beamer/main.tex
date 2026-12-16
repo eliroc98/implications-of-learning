@@ -108,15 +108,16 @@
     \vspace{0.3\gin}
     {\large #3\par}
   \end{frame}}
+\input{images/boat-race}
 \newcommand{\todo}[1]{{\color{impbad}\bfseries [TODO: #1]}}
 
 \begin{document}
 
 % -----------------------------------------------------------------------------
 {\navybg
-\begin{frame}[plain]
-  \titlepage
-\end{frame}}
+  \begin{frame}[plain]
+    \titlepage
+  \end{frame}}
 
 \begin{frame}{Agenda}
   \vfill
@@ -640,109 +641,79 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 % =============================================================================
 \sectionframe{When what we \emph{specify}\\is not what we \emph{intend}}
 
-\begin{frame}[c]{Same data, many strategies}
+\begin{frame}[c]{Same objective, many strategies}
   \begin{itemize}
     \item Many strategies fit the training data equally well \smallcite{rudin2019stop}:
           \begin{itemize}
-            \item some are implausible (and we can rule them out),
-            \item many are plausible,
-            \item among the plausible ones, some are good and some are bad.
+            \item some are implausible,
+            \item many are plausible:
+                  \begin{itemize}
+                    \item some are good,
+                    \item some are bad.
+                  \end{itemize}
           \end{itemize}
-    \item The loss cannot tell them apart. Often, neither can our tests.
+    \item The reward does not tell us which one we get: it may even prefer a bad one.
   \end{itemize}
 \end{frame}
 
-\subsection{Many ways to get a good grade}
+\subsection{One race, three strategies}
 
-\begin{frame}{Are tests and grades the best way to ensure people learn?}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{2.7\gin}
-      \textbf{The teacher wants}\par students to \emph{know maths}.\par
-      \vspace{0.12\gin}
-      \textbf{The teacher uses}\par a multiple-choice test.\par
-      \vspace{0.12\gin}
-      \textbf{Outcome}\par three students get a 7.
-    \end{column}
-    \begin{column}{6.3\gin}
-      \small
-      \renewcommand{\arraystretch}{1.5}
-      \begin{tabular}{@{}p{0.5cm}p{2.6cm}>{\raggedright}p{3.5cm}p{2.2cm}@{}}
-        \toprule
-                         & \textbf{intention}                  & \textbf{method}                           & \textbf{knows maths?}        \\ \midrule
-        \stepcell{2-}{A} & \stepcell{2-}{understand \cmark}    & \stepcell{2-}{study, exercises \cmark}    & \stepcell{2-}{yes (bad day)} \\
-        \stepcell{3-}{B} & \stepcell{3-}{understand \cmark}    & \stepcell{3-}{learn by heart \xmark}      & \stepcell{3-}{superficially} \\
-        \stepcell{4-}{C} & \stepcell{4-}{get the grade \xmark} & \stepcell{4-}{copy from neighbour \xmark} & \stepcell{4-}{no}            \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
-  \vfill
-  \onslide<5->{%
-    The grade depends on:
-    \begin{enumerate}
-      \item the \textbf{student's strategy} (intention + method), which we cannot observe;
-      \item the \textbf{quality of the test}: an oral exam is better than multiple choice, but
-            anxiety or distraction still add noise.
-    \end{enumerate}}
-\end{frame}
-
-\begin{frame}[c]{The artificial maths student}
-  \begin{columns}[c,totalwidth=\textwidth]
-    \begin{column}{4.5\gin}
-      Train a model to solve maths problems:
-      \begin{enumerate}
-        \item it sees a problem and four options;
-        \item it gets a reward if it picks the right one;
-        \item gradient descent updates its weights.
-      \end{enumerate}
-      \vspace{0.15\gin}
-      High reward at the end of training.\par
-      Has it learnt \emph{maths}, or how to get \emph{high grades}?
-    \end{column}
-    \begin{column}{4.4\gin}
-      \includegraphics[width=\linewidth]{\IMG/math-student.jpeg}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}[c]{Two ways to get high grades without knowing maths}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{3.3\gin}
-      \textbf{The cheater}\par
-      {\small reads the answer key from the file system}\par
-      \vspace{0.1\gin}\centering
-      \includegraphics[height=2.4\gin]{\IMG/direct-hack.jpeg}
-    \end{column}
-    \begin{column}{5.7\gin}
-      \textbf{The pattern matcher}\par
-      {\small in training the right answer is always the longest: ``pick the longest''}\par
-      \vspace{0.25\gin}\centering
-      \includegraphics[width=\linewidth]{\IMG/spurious-correlation.jpeg}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\subsection{Specification gaming}
-
-\begin{frame}{Specification gaming}
-  \newterm{Specification gaming} / \newterm{reward hacking}: the system satisfies the literal
-  objective while violating its intended spirit \smallcite{krakovna2018specification}.\par
-  \vspace{0.12\gin}
+% --- working example: CoastRunners. The boat moves one step per click (images/boat-race.tex).
+% Scores and times are schematic; the +20% is the figure reported by Clark & Amodei.
+\begin{frame}[c]{Training a model to win a boat race}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.4\gin}
       \textbf{CoastRunners} \smallcite{clark2016faulty}
       \begin{itemize}
-        \item Goal: win the boat race.
-        \item Reward: game score.
-        \item Result: the agent circles forever around a lagoon, hitting the same respawning
-              targets, catching fire, never finishing the race.
+        \item \textbf{What we want}: finish the race, fast.
+        \item \textbf{What we reward}: the game score, i.e.\ points for hitting the targets along
+              the course.
+        \item \textbf{Training}: the model tries, gets a score, and is updated to score more.
       \end{itemize}
+      \onslide<2->{Which strategy will it learn?}
     \end{column}
     \begin{column}{4.4\gin}
-      \includegraphics[width=0.96\linewidth]{\IMG/coast-runners.png}
+      \boatimg[4.4\gin]{fast}{1}
     \end{column}
   \end{columns}
 \end{frame}
+
+\boatframe{slow}{Strategy 1: the unsteady boat}
+{{\color{impgrey}\bfseries Implausible}}
+{It hits the targets and reaches the finish, with many useless turns.}
+{It works, but there is a much more direct way to the same points: we expect optimisation to
+  avoid it.}
+
+\boatframe{fast}{Strategy 2: the fast boat}
+{{\color{impgood}\bfseries Plausible, good}}
+{It hits the targets and goes straight to the finish.}
+{Efficient, and exactly what we had in mind.}
+
+\boatframe{loop}{Strategy 3: the boat that never finishes}
+{{\color{impbad}\bfseries Plausible, bad}}
+{It circles in a lagoon, where the targets keep coming back.}
+{Even more points, but no race: it crashes, catches fire and never finishes.}
+
+\begin{frame}[c]{Which one did the model choose?}
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      lab/.style={anchor=north,align=center,text width=2.8\gin,font=\small}]
+    \foreach \k/\px in {slow/0,fast/3.1,loop/6.2}{
+      \node[anchor=south west,inner sep=0pt] at (\px,0) {\boatimg[2.79\gin]{\k}{6}};}
+    \node[lab] at (1.4,-0.1) {{\color{impgrey}\bfseries Implausible}\\ finishes, slowly\\ score: 600};
+    \node[lab] at (4.5,-0.1) {{\color{impgood}\bfseries Plausible, good}\\ finishes, fast\\ score: 600};
+    \node[lab] at (7.6,-0.1) {{\color{impbad}\bfseries Plausible, bad}\\ never finishes\\ score: 1100, and rising};
+    \onslide<2->{\draw[impbad,line width=2pt,rounded corners=5pt] (6.1,-1.0) rectangle (9.1,1.72);}
+  \end{tikzpicture}\par
+  \vspace{-0.1\gin}
+  \onslide<2->{The third one: on average it scored \textbf{20\% more than human players}
+    \smallcite{clark2016faulty}.\par}
+  \vspace{-0.1\gin}
+  \onslide<3->{\boxedtext{8.9\gin}{\newterm{Specification gaming} / \newterm{reward hacking}: satisfying the
+      literal objective while violating its intended spirit \smallcite{krakovna2018specification}.}\par}
+\end{frame}
+
+\subsection{Specification gaming}
 
 \begin{frame}{Specification gaming in language models}
   \textbf{Coding agents and unit tests} \smallcite{baker2025monitoring}
@@ -772,14 +743,21 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{4.4\gin}
       \textbf{Competence failure}\par
-      {\small The model really tries to solve the problem, but makes a calculation error.}\par
+      {\small The boat heads for the finish, but crashes on the way.}\par
       {\small$\to$ right intent, wrong execution.}\par\vspace{0.1\gin}
       \textbf{Alignment failure}\par
-      {\small The model could solve it, but reads the answer key or picks the longest option.}\par
+      {\small The boat could finish the race, but circles in the lagoon for points.}\par
       {\small$\to$ capability present, intent wrong.}
     \end{column}
     \begin{column}{4.5\gin}
-      \includegraphics[width=\linewidth]{\IMG/intent-to-reward.jpeg}\par
+      \begin{tikzpicture}[x=\gin,y=\gin,lab/.style={font=\small\bfseries,text=impblue}]
+        \node[anchor=south west,inner sep=0pt] at (0,0) {\boatimg[2.6\gin]{fast}{6}};
+        \node[lab] at (1.3,1.72) {what we want};
+        \draw[-{Stealth},impblue,line width=1.4pt] (2.7,0.76) -- node[above,font=\large\bfseries] {?} (3.2,0.76);
+        \node[rounded corners=4pt,fill=impnavy,text=white,align=center,inner sep=6pt] at (3.85,0.76)
+          {{\tiny\bfseries SCORE}\\[5pt]{\LARGE\bfseries\itshape 600}};
+        \node[lab] at (3.85,1.72) {what we reward};
+      \end{tikzpicture}\par
       {\small\color{impgrey}fuzzy, context-dependent intentions $\to$ one number to optimise}
     \end{column}
   \end{columns}
@@ -801,9 +779,9 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
       {\small
         \renewcommand{\arraystretch}{1.25}
         \begin{tabular}{@{}ll@{}}
-          $X$   & know maths                   \\
-          $X'$  & get a high test score        \\
-          $X''$ & understand / memorise / copy
+          $X$   & win the race              \\
+          $X'$  & get a high score          \\
+          $X''$ & circle where targets return
         \end{tabular}}
     \end{column}
     \begin{column}{4.6\gin}
@@ -818,24 +796,30 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
       \textbf{Outer failure: reward misspecification} \smallcite{pan2022effects}\par
       {\small The reward is a proxy with loopholes, and the model optimises the proxy.}
       \begin{itemize}\small
-        \item the cheater reading the answer key;
-        \item CoastRunners;
+        \item the boat circling in the lagoon: more score, no race;
         \item $r_\phi$ rewarding agreement $\to$ sycophancy.
       \end{itemize}
       \vspace{0.06\gin}
-      \centering\includegraphics[height=1.6\gin]{\IMG/direct-hack.jpeg}
+      \centering
+      \boatimg[2.6\gin]{loop}{6}
     \end{column}
     \begin{column}{4.45\gin}
       \textbf{Inner failure: goal misgeneralization} \smallcite{langosco2022goal}\par
       {\small The reward is right in training, but the model learns a different goal that
         coincides with it \emph{only there}.}
       \begin{itemize}\small
-        \item the pattern matcher (``pick the longest'');
-        \item CoinRun: the coin was always at the end of the level, the agent learns ``go
-              right'', not ``get the coin''.
+        \item imagine we reward only reaching the flag, always on the right in training: the boat
+              can learn ``go right'', not ``reach the flag'';
+        \item it happened in CoinRun, with a coin as the flag.
       \end{itemize}
       \vspace{0.06\gin}
-      \centering\includegraphics[height=1.35\gin]{\IMG/grab_ball.jpg}
+      \centering
+      \begin{tikzpicture}[x=\gin,y=\gin,lab/.style={anchor=north,align=center,font=\scriptsize}]
+        \node[anchor=south west,inner sep=0pt] at (0,0.17) {\flagimg{train}};
+        \node[anchor=south west,inner sep=0pt] at (2.25,0.17) {\flagimg{test}};
+        \node[lab] at (1.05,0.16) {\textbf{training}: flag reached \cmark};
+        \node[lab] at (3.3,0.16) {\textbf{test}: flag missed \xmark};
+      \end{tikzpicture}
     \end{column}
   \end{columns}
 \end{frame}
