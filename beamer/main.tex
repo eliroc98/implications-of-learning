@@ -526,6 +526,29 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \vspace{0.1\gin}
 \end{frame}
 
+% The heatmaps come from code/weight-changes (plot.py writes images/weight-changes.tex).
+% Until that file exists, empty placeholder grids are shown.
+\begin{frame}[c]{Which weights really change?}
+  \centering
+  \IfFileExists{images/weight-changes.tex}{\input{images/weight-changes}}{%
+    \begin{tikzpicture}[x=\gin,y=\gin,every node/.style={inner sep=1pt}]
+      \foreach \c [count=\i from 0] in {Q,K,V,attn out,MLP in,MLP out,LayerNorm}
+        \node[anchor=east,font=\scriptsize] at (1.0,{-0.3*(\i+0.5)}) {\c};
+      \foreach \t [count=\p from 0] in {SFT $-$ base,RL $-$ SFT,RL $-$ base}{
+        \begin{scope}[shift={(1.05+2.72*\p,0)}]
+          \node[anchor=south,font=\small\bfseries] at (1.24,0.08) {\t};
+          \draw[impgrey!40,line width=0.3pt,xstep=0.155,ystep=0.3] (0,-2.1) grid (2.48,0);
+          \draw[impgrey!60,line width=0.5pt] (0,-2.1) rectangle (2.48,0);
+          \node[fill=white,font=\small\bfseries,text=impbad,inner sep=3pt] at (1.24,-1.05) {placeholder};
+          \node[anchor=north,font=\scriptsize] at (1.24,-2.18) {layer};
+        \end{scope}}
+    \end{tikzpicture}}\par
+  \vspace{0.15\gin}
+  {\small Size of the weight change at each stage, by component and layer.\par}
+  {\scriptsize\color{impgrey}Pythia-1B trained to summarise Reddit posts (SFT, then PPO);
+    checkpoints from \textcite{huang2024nplus}\par}
+\end{frame}
+
 \subsubsection{Failure modes}
 
 \begin{frame}{Sycophancy}
