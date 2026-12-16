@@ -10,7 +10,7 @@
 %  * \framecite{key1,key2} prints full references at the bottom of a slide.
 %  * Sketches in images/ come from github.com/eliroc98/ai-safety.
 %  * Audience: NLP students who know pre-training, instruction tuning and
-%    RLHF (PPO + Bradley--Terry RM): no recap. Content follows ../plan.md.
+%    RLHF (PPO + Bradley--Terry RM): brief recap only. Content follows ../plan.md.
 %  * Frames marked "% OPTIONAL" are the first to cut for time.
 % =============================================================================
 \documentclass[10pt,aspectratio=169,t]{beamer}
@@ -149,7 +149,7 @@
 
 \stageframe{1}{Implications of pre-training}{}
 
-\subsubsection{Pre-training objective: NTP}
+\subsubsection{Recap}
 
 \begin{frame}{Where do the probabilities come from?}
   \begin{columns}[T,totalwidth=\textwidth]
@@ -379,6 +379,94 @@
 \subsection{Post-training}
 
 \stageframe{2}{Implications of post-training}{}
+
+\subsubsection{Recap}
+
+% \spc{name}: special chat token <|name|>
+\newcommand{\spc}[1]{{\ttfamily\bfseries\footnotesize\color{impblue}<|#1|>}}
+% styles shared by the two post-training recap diagrams
+\tikzset{
+  recap/.style={x=\gin,y=\gin,every node/.style={inner sep=0.04\gin}},
+  lm/.style={fill=impnavy,text=white,rounded corners=3pt,align=center,
+      minimum width=1.6\gin,minimum height=0.46\gin},
+  rew/.style={lm,fill=impsky!45,text=impnavy},
+  pol/.style={lm,fill=impblue},
+  ar/.style={-{Stealth},impblue,line width=1.1pt},
+  how/.style={font=\small,text=impgrey,above=1pt},
+  stp/.style={anchor=west,align=left,text width=2.5\gin}}
+
+\begin{frame}{Instruction tuning}
+  \centering
+  \begin{tikzpicture}[recap,
+      card/.style={pale box,inner sep=0.1\gin,align=left,font=\small,anchor=west}]
+    \useasboundingbox (0,0.75) rectangle (9.1,-3.1);
+    % training: demonstrations are written with special chat tokens
+    \node[card] (d) at (0,0.2)
+      {\spc{user} Which is the capital of Italy?\\
+        \spc{assistant} The capital of Italy is Rome. \spc{end}};
+    \node[lm] (m) at (6.1,0.2) {pre-trained LM};
+    \node[pol,minimum width=1.1\gin] (o) at (8.5,0.2) {$\pi_{\text{SFT}}$};
+    \draw[ar] (d) -- (m);
+    \draw[ar] (m) -- node[how] {train} (o);
+    % effect: without and with the chat tokens
+    \uncover<2->{
+      \draw[impblue!40] (0,-0.5) -- (9.1,-0.5);
+      \node[card] (q) at (0,-1.2) {Which is the capital of Italy?};
+      \node[lm] (b) at (4.15,-1.2) {pre-trained LM};
+      \node[anchor=west,align=left,font=\small] (bo) at (5.3,-1.2)
+        {Which is the capital of France? Which is\dots\\ {\color{impgrey}continues the text}};
+      \draw[ar] (q) -- (b);
+      \draw[ar] (b) -- (bo);}
+    \uncover<3->{
+      \node[card] (c) at (0,-2.4) {\spc{user} Which is the capital of Italy?\\ \spc{assistant}};
+      \node[pol,minimum width=0.95\gin] (a) at (4.475,-2.4) {$\pi_{\text{SFT}}$};
+      \node[anchor=west,align=left,font=\small] (ao) at (5.3,-2.4)
+        {The capital of Italy is Rome. \spc{end}\\
+          {\color{impgrey}after \spc{assistant}, an answer follows}};
+      \draw[ar] (c) -- (a);
+      \draw[ar] (a) -- (ao);}
+  \end{tikzpicture}\par
+\end{frame}
+
+% redrawn from the RLHF diagram in the summer-school deck
+\begin{frame}{Reinforcement learning from human feedback (RLHF)}
+  \centering
+  \begin{tikzpicture}[recap]
+    \useasboundingbox (0,0.6) rectangle (9.1,-3.35);
+    % 1. preferences
+    \node[stp] at (0,0) {{\color{impblue}\bfseries 1. Preference data}\\ compare answers};
+    \node (p) at (2.85,0) {prompt};
+    \node[pol,minimum width=1.0\gin] (m) at (4.25,0) {$\pi_{\text{SFT}}$};
+    \node (ya) at (5.85,0.25) {answer $y_1$};
+    \node (yb) at (5.85,-0.25) {answer $y_2$};
+    \fill[impnavy] (7.15,0.19) circle (0.12);
+    \fill[impnavy] (6.94,-0.17) arc (180:0:0.21) -- cycle;
+    \node[font=\scriptsize] at (7.15,-0.31) {annotator};
+    \node (pr) at (8.45,0) {$y_1 \succ y_2$};
+    \draw[ar] (p) -- (m);
+    \draw[ar] (m.east) -- (ya.west);
+    \draw[ar] (m.east) -- (yb.west);
+    \draw[ar] (ya.east) -- (6.88,0.06);
+    \draw[ar] (yb.east) -- (6.88,-0.08);
+    \draw[ar] (7.45,0) -- (pr);
+    % 2. reward model
+    \uncover<2->{
+      \draw[impblue!40] (0,-0.67) -- (9.1,-0.67);
+      \node[stp] at (0,-1.33) {{\color{impblue}\bfseries 2. Reward model}\\ learn the preferences};
+      \node at (3.8,-1.04) {$(x,\ y_1 \succ y_2)$};
+      \node[lm] at (3.8,-1.54) {LM};
+      \node[rew] (r) at (8.25,-1.33) {$r_\phi(x,y)$};
+      \draw[ar] (4.8,-1.33) -- node[how] {supervised learning} node[how,below=1pt] {Bradley--Terry} (r);}
+    % 3. RL
+    \uncover<3->{
+      \draw[impblue!40] (0,-1.99) -- (9.1,-1.99);
+      \node[stp] at (0,-2.67) {{\color{impblue}\bfseries 3. RL}\\ maximise the reward};
+      \node[rew] at (3.8,-2.4) {$r_\phi(x,y)$};
+      \node[pol] at (3.8,-2.94) {$\pi_{\text{SFT}}$};
+      \node[lm] (f) at (8.25,-2.67) {$\pi_\theta$};
+      \draw[ar] (4.8,-2.67) -- node[how] {PPO} node[how,below=1pt] {staying close to $\pi_{\text{SFT}}$} (f);}
+  \end{tikzpicture}\par
+\end{frame}
 
 \subsubsection{Learned reward}
 
