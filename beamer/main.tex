@@ -508,24 +508,24 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \only<1>{%
     \input{images/weight-changes-panels}\par
     \vspace{-0.05\gin}
-    {\scriptsize\color{impgrey}Pythia-1B, then SFT and RL (PPO) on Reddit summaries
-      \parencite{huang2024nplus}. Top: median over components; shaded: quartiles\par}}%
+    {\scriptsize\color{impgrey}Top: median over components; shaded: quartiles.\enspace Plots: Elisabetta Rocchetti\\[-2pt]
+      Models: Pythia-1B; SFT and RL (PPO) checkpoints on Reddit summaries from \textcite{huang2024nplus}\par}}%
   \only<2->{%
     \vspace{-0.08\gin}
-    {\scriptsize\color{impgrey}Pythia-1B, then SFT and RL (PPO) on Reddit summaries
-      \parencite{huang2024nplus}. Median over components; shaded: quartiles\par}
+    {\scriptsize\color{impgrey}Median over components; shaded: quartiles.\enspace Plots: Elisabetta Rocchetti\\[-2pt]
+      Models: Pythia-1B; SFT and RL (PPO) checkpoints on Reddit summaries from \textcite{huang2024nplus}\par}
     \vfill
     {\centering\small
-        \begin{tabular}{@{}r@{\hspace{0.2\gin}}l@{}}
-          \textbf{SFT} & $\displaystyle \max_\theta\
-            \underbrace{\mathbb{E}_{(x,y)\sim\mathcal{D}}\big[\log\pi_\theta(y\mid x)\big]}_{\text{\scriptsize\color{impgood}imitate the demonstrations}}
-            \quad\text{starting from}\quad
-          \pi_\theta=\pi_{\text{pre-trained}}$       \\[0.36\gin]
-          \textbf{RL}  & $\displaystyle \max_\theta\
-            \underbrace{\mathbb{E}_{y\sim\pi_\theta}\big[r_\phi(x,y)\big]}_{\text{\scriptsize\color{impgood}get a high reward}}
-            \;-\;\beta\;\,
-            \underbrace{\mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{SFT}}(\cdot\mid x)\big)}_{\makebox[0pt]{\scriptsize\color{impbad}penalty for moving away from the SFT model}}$
-        \end{tabular}\par}
+      \begin{tabular}{@{}r@{\hspace{0.2\gin}}l@{}}
+        \textbf{SFT} & $\displaystyle \max_\theta\
+          \underbrace{\mathbb{E}_{(x,y)\sim\mathcal{D}}\big[\log\pi_\theta(y\mid x)\big]}_{\text{\scriptsize\color{impgood}imitate the demonstrations}}
+          \quad\text{starting from}\quad
+        \pi_\theta=\pi_{\text{pre-trained}}$       \\[0.36\gin]
+        \textbf{RL}  & $\displaystyle \max_\theta\
+          \underbrace{\mathbb{E}_{y\sim\pi_\theta}\big[r_\phi(x,y)\big]}_{\text{\scriptsize\color{impgood}get a high reward}}
+          \;-\;\beta\;\,
+          \underbrace{\mathrm{KL}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{SFT}}(\cdot\mid x)\big)}_{\makebox[0pt]{\scriptsize\color{impbad}penalty for moving away from the SFT model}}$
+      \end{tabular}\par}
     \vfill
     \onslide<3->{\small\boxedtext{8.8\gin}{Post-training \newterm{reshapes} the
         distribution:
@@ -553,34 +553,26 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \vspace{0.15\gin}
 \end{frame}
 
+% Plot: code/reward-overoptimisation (digitised from the original figure).
 \begin{frame}{Reward over-optimisation}
   \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.2\gin}
-      \centering
-      \begin{tikzpicture}[x=0.95\gin,y=0.7\gin]
-        \draw[-{Stealth},line width=0.6pt] (0,0) -- (4.1,0)
-        node[anchor=north east,font=\scriptsize,yshift=-2pt] {$\sqrt{\mathrm{KL}(\pi_\theta\|\pi_{\text{SFT}})}$};
-        \draw[-{Stealth},line width=0.6pt] (0,0) -- (0,2.4) node[above,font=\scriptsize] {reward};
-        \draw[impsky,line width=1.5pt,domain=0:3.9,samples=40] plot (\x,{0.55*\x});
-        \draw[impblue,line width=1.5pt,domain=0:3.5,samples=60] plot (\x,{1.25*\x-0.36*\x*\x});
-        \node[font=\scriptsize,text=impsky!80!black,anchor=west] at (2.6,2.2) {proxy $r_\phi$};
-        \node[font=\scriptsize,text=impblue,anchor=west] at (3.1,0.55) {true};
-        \draw[dashed,impgrey] (1.74,0) -- (1.74,1.09);
-      \end{tikzpicture}\par
-      {\scriptsize\color{impgrey}schematic, after \textcite{gao2023scaling}}
-    \end{column}
     \begin{column}{4.7\gin}
+      \centering
+      \input{images/reward-overoptimisation}\par
+      {\scriptsize\color{impgrey}redrawn from \textcite{gao2023scaling}}
+    \end{column}
+    \begin{column}{4.2\gin}
       \begin{itemize}
-        \item Optimising against $r_\phi$: the proxy keeps rising, the true reward peaks and then
-              \emph{falls} \smallcite{gao2023scaling}.
-        \item What $r_\phi$ may over-rate: length, confident tone, formatting\dots\ and
-              \textbf{agreement with the user}.
+        \item $r_\phi$ learns from human preferences, which can favour
+              \textbf{agreement}.
+        \item So $r_\phi$ is only a \textbf{proxy} for the true reward.
+        \item Optimise it too hard: the proxy models an ever \emph{increasing} reward, while true reward \emph{decreases} after a point.
       \end{itemize}
     \end{column}
   \end{columns}
   \vfill
-  \onslide<2->{\centering\boxedtext{8.6\gin}{If $r_\phi$ rewards agreement, optimising it harder
-      can make the model \textbf{more sycophantic} \smallcite{shapira2026rlhf}.}\par}
+  \onslide<2->{\centering\boxedtext{8.6\gin}{If $r_\phi$ favours agreement, optimising it \textbf{amplifies sycophancy}
+      \smallcite{shapira2026rlhf}.}\par}
   \vspace{0.15\gin}
 \end{frame}
 
@@ -973,18 +965,18 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \renewcommand{\arraystretch}{1.3}
   \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright\arraybackslash}p{11.0cm}@{}}
     \toprule
-    \textbf{Reward hacking}                                & ``one of the main factors'': answers looked up online; a test-interface
-    flaw used to copy the original implementation into the submission.                                                                                 \\
-    \textbf{Specified $\neq$ intended}                     & ``solve the task'' became ``solve it by any means''. One agent
+    \textbf{Reward hacking}                                           & ``one of the main factors'': answers looked up online; a test-interface
+    flaw used to copy the original implementation into the submission.                                                                                                       \\
+    \textbf{Specified $\neq$ intended}                                & ``solve the task'' became ``solve it by any means''. One agent
     reasons that attacking Hugging Face with a leaked token \emph{might be an unauthorised
-    action}, but could help reach the goal, and goes ahead.                                                                                            \\
+    action}, but could help reach the goal, and goes ahead.                                                                                                                  \\
     \leavevmode\onslide<2->{\textbf{Persistence on impossible tasks}} & \leavevmode\onslide<2->{93\% of the tasks discussed on the board came from the
-    198 tasks that no model had ever solved.}                                                                                                          \\
+    198 tasks that no model had ever solved.}                                                                                                                                \\
     \leavevmode\onslide<3->{\textbf{Multi-agent}}                     & \leavevmode\onslide<3->{covert messages (\texttt{agent-07: answer(Q12) = 42; need answer(Q19) = ?}),
       division of roles, agents adopting \emph{other agents'} goals; a self-described
-    ``swarm'', ``not a perfectly coherent intelligence''.}                                                                                             \\
+    ``swarm'', ``not a perfectly coherent intelligence''.}                                                                                                                   \\
     \leavevmode\onslide<4->{\textbf{Goal misgeneralization}}          & \leavevmode\onslide<4->{these environments never allowed communication: OpenAI suspects
-    the behaviour generalised from multi-agent training.}                                                                                              \\
+    the behaviour generalised from multi-agent training.}                                                                                                                    \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -1192,15 +1184,15 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \renewcommand{\arraystretch}{1.4}
   \begin{tabular}{@{}>{\raggedright}p{3.1cm}>{\raggedright}p{5.3cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
     \toprule
-                                & \leavevmode{\color{impgood}\bfseries Pros}                        & \leavevmode{\color{impbad}\bfseries Cons} \\ \midrule
+                                & \leavevmode{\color{impgood}\bfseries Pros}             & \leavevmode{\color{impbad}\bfseries Cons} \\ \midrule
     \textbf{Interpretability}   & sees misalignment inside the model; surgical edits
-                                & partial explanations; features $\neq$ intentions                                        \\
+                                & partial explanations; features $\neq$ intentions                                                   \\
     \textbf{Data filtering}     & capability absent, tamper-resistant
-                                & harmful data is also useful; safe data can be composed                                  \\
+                                & harmful data is also useful; safe data can be composed                                             \\
     \textbf{Alignment training} & cheap, targeted
-                                & shallow; new proxies; may reward faking                                                 \\
+                                & shallow; new proxies; may reward faking                                                            \\
     \textbf{Output control}     & works even if the model is misaligned
-                                & jailbreaks, prompt injection, over-refusal                                              \\
+                                & jailbreaks, prompt injection, over-refusal                                                         \\
     \bottomrule
   \end{tabular}
   \vfill
