@@ -6,7 +6,7 @@
 %  title, frame number at the bottom.
 %
 %  What the theme does automatically
-%    * progress bar      -- from \insertframenumber / \inserttotalframenumber
+%    * progress bar      -- from \insertframenumber / the frame of \progressend
 %    * breadcrumb        -- title > \section > \subsection (last level in bold);
 %                           override per frame with \framesubtitle{...}
 %    * footer            -- frame number at the bottom-right
@@ -93,9 +93,14 @@
 \newcommand{\arrowitem}{\item[\raisebox{0.1ex}{\footnotesize\color{impblue}\ding{226}}]}
 
 % ----- progress bar ------------------------------------------------------------
+% \progressend: put after the last slide of the talk; the bar is full there and on
+% every later slide (backup, references). Without it, the bar runs to the last frame.
+\newcommand{\progressend}{%
+  \immediate\write\@auxout{\string\gdef\string\imp@lastframe{\insertframenumber}}}
+\newcommand{\imp@totalframes}{\ifdefined\imp@lastframe\imp@lastframe\else\inserttotalframenumber\fi}
 \setbeamertemplate{headline}{%
   \pgfmathsetmacro{\imp@progress}%
-    {min(1,\insertframenumber/max(1,\inserttotalframenumber))}%
+    {min(1,\insertframenumber/max(1,\imp@totalframes))}%
   \begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\paperwidth,0.07\gin);
     \fill[imppale] (0,0) rectangle (\paperwidth,0.07\gin);

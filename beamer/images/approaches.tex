@@ -1,0 +1,64 @@
+% Icons: fontawesome5.
+% Drawings for the "Approaches" section (own drawings; unit: \gin).
+%   pics: apbad, apgood (documents), apfunnel, apmail, apeye
+%   \apslice{x}{colour}{holes}: one slice of the Swiss cheese
+% Colours as in the tags: impblue = understand, imprew = train, impnavy = control; red = the threat.
+\tikzset{
+  apdoc/.style={line width=0.7pt,sharp corners},
+  apbad/.pic={
+    \filldraw[fill=impbad!25,draw=impbad,apdoc] (-0.13,-0.17) rectangle (0.13,0.17);
+    \foreach \y in {0.09,0.03,-0.03,-0.09} \draw[impbad,line width=0.6pt] (-0.08,\y) -- (0.08,\y);},
+  apgood/.pic={
+    \filldraw[fill=white,draw=impblue,apdoc] (-0.13,-0.17) rectangle (0.13,0.17);
+    \foreach \y in {0.09,0.03,-0.03,-0.09} \draw[impsky,line width=0.6pt] (-0.08,\y) -- (0.08,\y);},
+  apfunnel/.pic={
+    \filldraw[fill=imprew,draw=imprew!80!black,line width=0.8pt,line join=round]
+      (-0.5,0.45) -- (0.5,0.45) -- (0.12,-0.05) -- (0.12,-0.42) -- (-0.12,-0.3) -- (-0.12,-0.05) -- cycle;},
+  apmail/.pic={
+    \filldraw[fill=white,draw=impblue,line width=0.8pt] (-0.24,-0.16) rectangle (0.24,0.16);
+    \draw[impblue,line width=0.8pt] (-0.24,0.16) -- (0,-0.03) -- (0.24,0.16);},
+  apeye/.pic={
+    \filldraw[fill=white,draw=impnavy,line width=1pt] (-0.26,0) .. controls (-0.1,0.2) and (0.1,0.2) ..
+      (0.26,0) .. controls (0.1,-0.2) and (-0.1,-0.2) .. (-0.26,0) -- cycle;
+    \fill[impnavy] (0,0) circle (0.085);},
+  ap/.style={x=\gin,y=\gin},
+  apcard/.style={fill=imppale!45,rounded corners=5pt},
+  aphead/.style={font=\small\bfseries,text=impblue,anchor=base,inner sep=0pt},
+  aplab/.style={font=\footnotesize,align=center,inner sep=2pt},
+  apsay/.style={fill=imppale,rounded corners=5pt,inner sep=4pt,align=center,font=\footnotesize},
+  apsaybad/.style={apsay,fill=impbad!14},
+  apsaygood/.style={apsay,fill=impgood!16},
+  apchip/.style={rounded corners=3pt,inner sep=4pt,align=center,font=\footnotesize\bfseries,text=white},
+  apgate/.style={apchip,fill=impnavy},
+  apflow/.style={-{Stealth},impblue,line width=1.2pt},
+  apthreat/.style={-{Stealth},impbad,line width=1.6pt},
+  aplink/.style={dashed,impblue,line width=0.8pt},
+}
+\newcommand{\docicon}[1]{\raisebox{-0.35ex}{\tikz[x=\gin,y=\gin,scale=0.5]\pic{#1};}}
+% \apbub{name}{x}{y}{colour}{icon}: speech bubble with an icon instead of text
+\newcommand{\apbub}[5]{%
+  \node[fill=#4!18,rounded corners=5pt,minimum width=0.72\gin,minimum height=0.52\gin,inner sep=0pt,
+    text=#4,font=\Large] (#1) at (#2,#3) {#5};
+  \fill[#4!18] ([xshift=6pt,yshift=1pt]#1.south west) -- ++(-1pt,-6pt) -- ++(8pt,6pt) -- cycle;}
+% \apicon{x}{y}{colour}{icon}{label}
+\newcommand{\apicon}[5]{%
+  \node[text=#3,font=\LARGE,inner sep=0pt] at (#1,#2) {#4};
+  \node[aplab,anchor=north] at (#1,#2-0.2) {#5};}
+% \aptiles{overlay pros}{overlay cons}{number}{g|b/icon/label, ...}: pros (green) and cons (red)
+\newcommand{\aptiles}[4]{%
+  \begin{tikzpicture}[ap]
+    \pgfmathsetmacro{\apw}{(9.1-0.14*(#3-1))/#3}
+    \path (0,0) rectangle (9.1,1.15);
+    \foreach \k/\ic/\tx [count=\i] in {#4}{
+      \pgfmathsetmacro{\apx}{(\i-1)*(\apw+0.14)}
+      \if g\k \onslide<#1>{\aptile{impgood}{\ding{51}}}\else \onslide<#2>{\aptile{impbad}{\ding{55}}}\fi}
+    \onslide<1->
+  \end{tikzpicture}}
+\newcommand{\aptile}[2]{%
+  \fill[#1!10,rounded corners=5pt] (\apx,0) rectangle (\apx+\apw,1.15);
+  \node[text=#1,font=\small,inner sep=0pt] at (\apx+0.16,0.99) {#2};
+  \node[text=#1,font=\LARGE,inner sep=0pt] at (\apx+\apw/2,0.82) {\ic};
+  \node[font=\footnotesize,align=center,inner sep=0pt] at (\apx+\apw/2,0.32) {\tx};}
+\newcommand{\apslice}[3]{%
+  \filldraw[fill=#2!30!white,draw=#2,line width=1pt,line join=round,even odd rule]
+    (#1-0.42,0) -- (#1+0.42,0.38) -- (#1+0.42,2.3) -- (#1-0.42,1.92) -- cycle #3;}
