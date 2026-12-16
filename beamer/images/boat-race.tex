@@ -1,6 +1,7 @@
 % Macros for the CoastRunners slides. The drawings are pages of boat-race.pdf
 % (source and build command: boat-race-src.tex).
 %   \boatimg[width]{slow|fast|loop}{step}   step = 1..6
+%   \boaticon{boat|target|buoy|finish}    inline legend icons, same shapes as in the drawings
 %   \flagimg[width]{train|test}             hypothetical "reach the flag" variant
 \makeatletter
 \def\boat@slow{0}\def\boat@fast{6}\def\boat@loop{12}
@@ -12,8 +13,28 @@
   \includegraphics[width=#1,page=\csname boat@#2\endcsname]{\IMG/boat-race.pdf}}
 \makeatother
 
-% \boatframe{slow|fast|loop}{frame title}{label}{description}{verdict, shown on the last step}
-\newcommand{\boatframe}[5]{%
+\newcommand{\boaticon}[1]{\csname boaticon@#1\endcsname}
+\newcommand{\boaticonpic}[1]{\tikz[baseline=-0.07\gin,x=\gin,y=\gin]{#1}}
+\expandafter\newcommand\csname boaticon@boat\endcsname{\boaticonpic{%
+    \fill[white,draw=impnavy,line width=0.7pt,line join=round]
+      (-0.19,-0.085) -- (0.04,-0.085) .. controls (0.14,-0.075) .. (0.24,0)
+      .. controls (0.14,0.075) .. (0.04,0.085) -- (-0.19,0.085) -- cycle;
+    \fill[impblue] (-0.11,-0.045) rectangle (0.03,0.045);}}
+\expandafter\newcommand\csname boaticon@target\endcsname{\boaticonpic{%
+    \fill[impbad] (0,0) circle (0.1);
+    \fill[white] (0,0) circle (0.066);
+    \fill[impbad] (0,0) circle (0.033);}}
+\expandafter\newcommand\csname boaticon@buoy\endcsname{\boaticonpic{%
+    \foreach \x in {-0.14,0,0.14}{\fill[orange!90!yellow] (\x,0) circle (0.032);}}}
+\expandafter\newcommand\csname boaticon@finish\endcsname{\boaticonpic{%
+    \foreach \i in {0,...,3}{\foreach \j in {0,1}{
+      \pgfmathtruncatemacro{\btodd}{100*mod(\i+\j,2)}
+      \fill[white!\btodd!black] (-0.12+0.06*\i,-0.06+0.06*\j) rectangle ++(0.06,0.06);}}
+    \draw[black,line width=0.3pt] (-0.12,-0.06) rectangle (0.12,0.06);}}
+
+% \boatframe{slow|fast|loop}{frame title}{label}{description}{goal reached}{optimal route}{reward-maximising}
+%   the last three arguments are \cmark or \xmark, shown on the last step
+\newcommand{\boatframe}[7]{%
   \begin{frame}[c]{#2}
     \begin{columns}[c,totalwidth=\textwidth]
       \begin{column}{6.2\gin}
@@ -23,8 +44,13 @@
         \raggedright
         #3\par
         {\small #4\par}
-        \vspace{0.08\gin}
-        \uncover<6>{\small #5}
+        \vspace{0.12\gin}
+        \uncover<6>{% also creates the six overlays, one per step
+          \begin{tabular}{@{}c@{\hspace{0.12\gin}}l@{}}
+            #5 & goal reached      \\
+            #6 & optimal route     \\
+            #7 & reward-maximising
+          \end{tabular}}
       \end{column}
     \end{columns}
   \end{frame}}

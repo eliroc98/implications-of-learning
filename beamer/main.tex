@@ -162,12 +162,12 @@
     \end{column}
     \begin{column}{4.4\gin}
       \onslide<2->{%
-        Where do these numbers come from?
-        \[ \min_\theta\ -\mathbb{E}_{x\sim\mathcal{D}}\textstyle\sum_t \log p_\theta(x_t\mid x_{<t}) \]
-        is minimised by $p_\theta = p_{\mathcal{D}}$:
-        \begin{itemize}
-          \item the model reproduces \newterm{the co-occurrence statistics} in the corpus.
-        \end{itemize}}
+      Where do these numbers come from?
+      \[ \min_\theta\ -\mathbb{E}_{x\sim\mathcal{D}}\textstyle\sum_t \log p_\theta(x_t\mid x_{<t}) \]
+      is minimised by $p_\theta = p_{\mathcal{D}}$:
+      \begin{itemize}
+        \item the model reproduces \newterm{the co-occurrence statistics} in the corpus.
+      \end{itemize}}
     \end{column}
   \end{columns}
   \only<3->{%
@@ -652,7 +652,7 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
                     \item some are bad.
                   \end{itemize}
           \end{itemize}
-    \item The reward does not tell us which one we get: it may even prefer a bad one.
+    \item The reward does not tell us which one we get.
   \end{itemize}
 \end{frame}
 
@@ -663,14 +663,19 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 \begin{frame}[c]{Training a model to win a boat race}
   \begin{columns}[c,totalwidth=\textwidth]
     \begin{column}{4.4\gin}
-      \textbf{CoastRunners} \smallcite{clark2016faulty}
-      \begin{itemize}
-        \item \textbf{What we want}: finish the race, fast.
-        \item \textbf{What we reward}: the game score, i.e.\ points for hitting the targets along
-              the course.
-        \item \textbf{Training}: the model tries, gets a score, and is updated to score more.
-      \end{itemize}
-      \onslide<2->{Which strategy will it learn?}
+      \textbf{CoastRunners} \smallcite{clark2016faulty}\par
+      {\small\renewcommand{\arraystretch}{1.3}%
+        \begin{tabular}{@{}c@{\hspace{0.12\gin}}l@{}}
+          \boaticon{boat}   & \textbf{boat}: controlled by the model       \\
+          \boaticon{target} & \textbf{targets}: give points when hit       \\
+          \boaticon{buoy}   & \textbf{buoys}: mark the sides of the course \\
+          \boaticon{finish} & \textbf{finish line}: ends the race
+        \end{tabular}\par}
+      \[ \underbrace{R}_{\substack{\text{reward}\\\text{(game score)}}}
+        = \sum_{t=1}^{T}\
+        \underbrace{100}_{\substack{\text{points}\\\text{per target}}} \times
+        \underbrace{n_t}_{\substack{\text{targets hit}\\\text{at time }t}} \]
+      \onslide<2->{\centering\boxedtext{3.6\gin}{Which strategy will it learn?}\par}
     \end{column}
     \begin{column}{4.4\gin}
       \boatimg[4.4\gin]{fast}{1}
@@ -681,18 +686,17 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 \boatframe{slow}{Strategy 1: the unsteady boat}
 {{\color{impgrey}\bfseries Implausible}}
 {It hits the targets and reaches the finish, with many useless turns.}
-{It works, but there is a much more direct way to the same points: we expect optimisation to
-  avoid it.}
+{\cmark}{\xmark}{\xmark}
 
 \boatframe{fast}{Strategy 2: the fast boat}
 {{\color{impgood}\bfseries Plausible, good}}
 {It hits the targets and goes straight to the finish.}
-{Efficient, and exactly what we had in mind.}
+{\cmark}{\cmark}{\xmark}
 
 \boatframe{loop}{Strategy 3: the boat that never finishes}
 {{\color{impbad}\bfseries Plausible, bad}}
 {It circles in a lagoon, where the targets keep coming back.}
-{Even more points, but no race: it crashes, catches fire and never finishes.}
+{\xmark}{\xmark}{\cmark}
 
 \begin{frame}[c]{Which one did the model choose?}
   \centering
