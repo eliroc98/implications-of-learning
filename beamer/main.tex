@@ -618,33 +618,21 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 \subsection{Takeaway}
 
 \begin{frame}[c]{Learning from data: a double-edged sword}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{6.1\gin}
-      Learning from examples lets us build systems we could never program by hand\dots
-      \par\onslide<2->{\dots\ but this autonomy makes us \newterm{lose control over their predictive
-          strategies}.}
+  Learning from examples lets us build systems we could never program by hand\dots
+  \par\onslide<2->{\dots\ but this autonomy makes us \newterm{lose control over their predictive
+      strategies}.}
 
-      \onslide<3->{%
-        \begin{itemize}
-          \item We do not know \emph{which} strategy the model has learnt.
-          \item Many strategies fit the training data equally well:
-                \begin{itemize}
-                  \item some are implausible (and we can rule them out),
-                  \item many are plausible,
-                  \item among the plausible ones, some are good and some are bad.
-                \end{itemize}
-          \item The loss cannot tell them apart. Often, neither can our tests.
-        \end{itemize}}
-    \end{column}
-    \begin{column}{2.8\gin}
-      \centering
-      \includegraphics[height=0.9\gin]{\IMG/thermometer.png}%
-      \raisebox{0.35\gin}{\,$\to$\,}%
-      \includegraphics[height=0.9\gin]{\IMG/ice-creams.png}\par
-      {\small Models learn \textbf{correlations}:\\ hot days $\leftrightarrow$ ice-cream sales.\\
-        Whether one \emph{causes} the other\\ is not in the data.}
-    \end{column}
-  \end{columns}
+  \onslide<3->{%
+    \begin{itemize}
+      \item We do not know \emph{which} strategy the model has learnt.
+      \item Many strategies fit the training data equally well \smallcite{rudin2019stop}:
+            \begin{itemize}
+              \item some are implausible (and we can rule them out),
+              \item many are plausible,
+              \item among the plausible ones, some are good and some are bad.
+            \end{itemize}
+      \item The loss cannot tell them apart. Often, neither can our tests.
+    \end{itemize}}
 \end{frame}
 
 \mainpointframe{Same loss, different strategies.\\[0.3em] Which one did the model pick?}
@@ -1074,7 +1062,8 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
     \item Detects misalignment \emph{inside} the model, even when behaviour looks fine
     (the schemer).
     \item Surgical edits instead of re-training.}{%
-    \item Billions of parameters: explanations are partial and approximate.
+    \item Explanations are partial and approximate, and different methods can disagree
+    \smallcite{krishna2025disagreement}.
     \item A feature is not an intention; explanations may not be faithful.}
 \end{frame}
 
