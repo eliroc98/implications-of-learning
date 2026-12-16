@@ -36,3 +36,7 @@ book-extracts.md
 _minted*/
 *.pdf
 !beamer/main.pdf
+
+# --- Python ---
+.venv/
+__pycache__/
