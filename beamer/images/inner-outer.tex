@@ -1,0 +1,33 @@
+% Outer vs inner alignment: true goal X -> proxy goal X' -> internal goal X''.
+%   \goalchain{extra}                     the plain chain, plus extra TikZ code on top of it
+%   \exgoal{x}{colour}{text}              example goal under the card at x (0, 3.5 or 7)
+%   \outerfails, \innerfails              cross on the failing arrow, tick on the other (step 2)
+% Colours of the example goals: impblue = the goal we want, impbad = another goal.
+\newcommand{\exgoal}[3]{%
+  \node[fill=#2,rounded corners=3pt,inner sep=5pt,text=white,text height=1.5ex,text depth=0.4ex,
+      font=\small\bfseries] at (#1,-0.85) {#3};}
+\newcommand{\outerfails}{%
+  \onslide<2->{\draw[flow,impbad] (x) -- (xp);
+    \node[font=\LARGE] at (1.75,-0.35) {\xmark}; \node[font=\LARGE] at (5.25,-0.35) {\cmark};}}
+\newcommand{\innerfails}{%
+  \onslide<2->{\draw[flow,impbad] (xp) -- (xpp);
+    \node[font=\LARGE] at (1.75,-0.35) {\cmark}; \node[font=\LARGE] at (5.25,-0.35) {\xmark};}}
+\newcommand{\goalchain}[1]{%
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      card/.style={fill=imppale,rounded corners=4pt,align=center,text width=1.75\gin,
+          minimum height=0.8\gin,inner sep=0.08\gin},
+      flow/.style={-{Stealth},impblue,line width=1.6pt},
+      al/.style={above=2pt,align=center,font=\small\bfseries,text=impblue}]
+    \path (-1.1,-1.05) rectangle (8.1,1.45);
+    \node[card] (x)   at (0,0)   {True goal\\ $X$};
+    \node[card] (xp)  at (3.5,0) {Proxy goal\\ $X'$};
+    \node[card] (xpp) at (7,0)   {Internal goal\\ $X''$};
+    \draw[flow] (x) -- node[al] {Outer\\ alignment} (xp);
+    \draw[flow] (xp) -- node[al] {Inner\\ alignment} (xpp);
+    % who holds each goal: the person, the reward, the model
+    \fill[impnavy] (0,1.12) circle (0.17);
+    \fill[impnavy] (-0.32,0.55) .. controls (-0.32,1.0) and (0.32,1.0) .. (0.32,0.55) -- cycle;
+    \node[text=orange!90!yellow,font=\fontsize{30}{30}\selectfont,inner sep=0pt] at (3.5,0.9) {\ding{72}};
+    \node[inner sep=0pt] at (7,0.93) {\computerface[0.95\gin]};
+    #1
+  \end{tikzpicture}}

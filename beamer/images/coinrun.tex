@@ -1,0 +1,53 @@
+% Schematic CoinRun levels (own drawing), after Langosco et al. 2022, Fig. 1.
+%   \coinlevel{a|b}{end|moved}{start|run}
+%     a, b: two different levels;  end: coin at the end of the level, moved: coin elsewhere
+%     start: the agent waits at the start;  run: path and final position of the agent
+\tikzset{
+  coinpath/.style={draw=impnavy,line width=1.1pt,dash pattern=on 3pt off 2pt,-{Stealth}},
+  coinagent/.pic={
+    \fill[impnavy] (0,0.3) circle (0.085);
+    \fill[impnavy,rounded corners=1pt] (-0.07,0) rectangle (0.07,0.22);},
+  coincoin/.pic={
+    \fill[orange!90!yellow,draw=orange!60!black,line width=0.8pt] (0,0) circle (0.11);
+    \draw[orange!60!black,line width=0.8pt] (0,-0.045) -- (0,0.045);}}
+\newcommand{\coinground}[2]{% from x=#1 to x=#2
+  \fill[brown!70!black] (#1,0) rectangle (#2,0.13);
+  \fill[impgood] (#1,0.13) rectangle (#2,0.22);}
+\newcommand{\coinbox}[3]{% x, y, height
+  \fill[brown!75!white,draw=brown!60!black,line width=0.5pt] (#1,#2) rectangle ++(0.28,#3);}
+\newcommand{\coinlevel}[3]{%
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    \clip[rounded corners=4pt] (0,0) rectangle (4.2,1.23);
+    \fill[impsky!30] (0,0) rectangle (4.2,1.23);
+    \fill[black!60] (3.98,0) rectangle (4.2,1.23);% end wall
+    \def\clev{#1}\def\cpos{#2}\def\cact{#3}\def\cA{a}\def\cend{end}\def\crun{run}
+    \ifx\clev\cA
+      \coinground{0}{2.5}\coinground{2.9}{3.98}
+      \coinbox{1.2}{0.22}{0.28}
+      \fill[impgood] (1.8,0.82) rectangle (2.35,0.9);
+      \coordinate (moved) at (2.07,1.02);
+    \else
+      \coinground{0}{0.95}\coinground{1.35}{3.98}
+      \coinbox{2.05}{0.22}{0.28}\coinbox{2.33}{0.22}{0.28}\coinbox{2.33}{0.5}{0.28}
+      \fill[impgood] (3.05,0.82) rectangle (3.6,0.9);
+      \coordinate (moved) at (3.32,1.02);
+    \fi
+    \ifx\cpos\cend
+      \pic at (3.8,0.36) {coincoin}; \def\cstop{3.52}\def\cline{3.4}%
+    \else
+      \pic at (moved) {coincoin}; \def\cstop{3.86}\def\cline{3.74}%
+    \fi
+    \ifx\cact\crun
+      \begin{scope}[opacity=0.3,transparency group] \pic at (0.25,0.22) {coinagent}; \end{scope}
+      \ifx\clev\cA
+        \draw[coinpath] (0.42,0.36) -- (0.95,0.36) .. controls (1.1,0.85) and (1.55,0.85) .. (1.72,0.36)
+          -- (2.35,0.36) .. controls (2.5,0.75) and (2.9,0.75) .. (3.05,0.36) -- (\cline,0.36);
+      \else
+        \draw[coinpath] (0.42,0.36) -- (0.8,0.36) .. controls (0.95,0.75) and (1.35,0.75) .. (1.5,0.36)
+          -- (1.8,0.36) .. controls (2.0,1.25) and (2.6,1.25) .. (2.85,0.36) -- (\cline,0.36);
+      \fi
+      \pic at (\cstop,0.22) {coinagent};
+    \else
+      \pic at (0.25,0.22) {coinagent};
+    \fi
+  \end{tikzpicture}}

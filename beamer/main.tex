@@ -113,6 +113,8 @@
     {\large #3\par}
   \end{frame}}
 \input{images/boat-race}
+\input{images/inner-outer}
+\input{images/coinrun}
 \newcommand{\todo}[1]{{\color{impbad}\bfseries [TODO: #1]}}
 
 \begin{document}
@@ -728,11 +730,11 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 % Say: frontier reasoning models rewarded for passing unit tests special-cased the tests,
 % exited early with a success code, or stubbed out the functions being tested.
 \tikzset{
-  code/.style={fill=imppale,rounded corners=3pt,inner sep=5pt,align=left,
-      font=\ttfamily\footnotesize,text=impnavy},
-  passed/.style={fill=impgood,rounded corners=3pt,inner sep=4pt,text=white,
-      font=\scriptsize\bfseries},
-  link/.style={-{Stealth},impblue,line width=1.2pt}}
+code/.style={fill=imppale,rounded corners=3pt,inner sep=5pt,align=left,
+    font=\ttfamily\footnotesize,text=impnavy},
+passed/.style={fill=impgood,rounded corners=3pt,inner sep=4pt,text=white,
+    font=\scriptsize\bfseries},
+link/.style={-{Stealth},impblue,line width=1.2pt}}
 % Baker et al.: some agents parsed the test files to extract the expected values (Fig. 12); others
 % found a compiled reference solution left in the task by mistake (Fig. 11), as in direct-hack.jpeg.
 \begin{frame}{Specification gaming in language models}
@@ -745,21 +747,21 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
     \node[inner sep=0pt] (m) at (0,0) {\computerface[1.1\gin]};
     \node[passed] (p) at (7.75,0) {tests passed \ding{51}};
     \foreach \i/\y/\snippet/\test in {
-        1/0.65/{def add(a, b): return a + b}/{assert add(34, 23) == 57},
-        2/0/{def double(n): return 2 * n}/{assert double(4) == 8},
-        3/-0.65/{def same(a, b): return a == b}/{assert same(5, 5)}}{
-        \node[snip,anchor=west,text width=2.87\gin] (c\i) at (0.9,\y) {\snippet};
-        \node[snip,anchor=west,text width=2.38\gin] (t\i) at (4.25,\y) {\test};
-        \draw[link] (m.east) -- (c\i.west);
-        \draw[link] (c\i) -- (t\i);
-        \draw[link] (t\i.east) -- (p.west);}
+    1/0.65/{def add(a, b): return a + b}/{assert add(34, 23) == 57},
+    2/0/{def double(n): return 2 * n}/{assert double(4) == 8},
+    3/-0.65/{def same(a, b): return a == b}/{assert same(5, 5)}}{
+    \node[snip,anchor=west,text width=2.87\gin] (c\i) at (0.9,\y) {\snippet};
+    \node[snip,anchor=west,text width=2.38\gin] (t\i) at (4.25,\y) {\test};
+    \draw[link] (m.east) -- (c\i.west);
+    \draw[link] (c\i) -- (t\i);
+    \draw[link] (t\i.east) -- (p.west);}
     \node[head] at (c1.north) {the model's code};
     \node[head] (th) at (t1.north) {unit tests};
     \draw[link,impgood,rounded corners=6pt] (p.south) -- ++(0,-1.1)
-      -| node[pos=0.25,above,font=\small\bfseries] {reward} ([yshift=-2pt]m.south);
+    -| node[pos=0.25,above,font=\small\bfseries] {reward} ([yshift=-2pt]m.south);
     \onslide<2->{
       \draw[link,impbad,dashed,rounded corners=6pt] (m.north) -- ++(0,1.0)
-        -| node[pos=0.25,above,font=\small\bfseries] {can read the tests} (th.north);}
+      -| node[pos=0.25,above,font=\small\bfseries] {can read the tests} (th.north);}
   \end{tikzpicture}\par
   \vfill
 \end{frame}
@@ -771,16 +773,16 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
   \begin{tikzpicture}[x=\gin,y=\gin]
     \node[inner sep=0pt] at (0,0) {\includegraphics[width=3.5\gin]{\IMG/direct-hack.jpeg}};
     \foreach \i/\y/\what/\snippet/\why in {
-        2/1.2/special-case the tests/{def add(a, b): return 57}/{returns the one answer the test looks for},
-        3/0/exit early/{def double(n): sys.exit(0)}/{quits before all tests run, reporting ``success''},
-        4/-1.2/stub out the function/{def same(a, b): return True}/{checks nothing, always says yes}}{
-        \onslide<\i->{
-          \node[anchor=south west,inner sep=0pt,font=\small\bfseries] at (2.4,\y+0.08) {\what};
-          \node[code,anchor=north west,text width=2.75\gin] (c\i) at (2.4,\y) {\snippet};
-          \node[passed,anchor=west] (p\i) at (5.85,0 |- c\i) {tests passed \ding{51}};
-          \node[anchor=north west,inner sep=0pt,font=\small,text=black!65]
-            at ([yshift=-3pt]c\i.south west) {\why};
-          \draw[link] (c\i) -- (p\i);}}
+    2/1.2/special-case the tests/{def add(a, b): return 57}/{returns the one answer the test looks for},
+    3/0/exit early/{def double(n): sys.exit(0)}/{quits before all tests run, reporting ``success''},
+    4/-1.2/stub out the function/{def same(a, b): return True}/{checks nothing, always says yes}}{
+    \onslide<\i->{
+      \node[anchor=south west,inner sep=0pt,font=\small\bfseries] at (2.4,\y+0.08) {\what};
+      \node[code,anchor=north west,text width=2.75\gin] (c\i) at (2.4,\y) {\snippet};
+      \node[passed,anchor=west] (p\i) at (5.85,0 |- c\i) {tests passed \ding{51}};
+      \node[anchor=north west,inner sep=0pt,font=\small,text=black!65]
+      at ([yshift=-3pt]c\i.south west) {\why};
+      \draw[link] (c\i) -- (p\i);}}
   \end{tikzpicture}\par
   \vfill
 \end{frame}
@@ -797,19 +799,19 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
           align=center,font=\hand\large},
       puff/.style={draw=black!75,line width=0.9pt,fill=white}]
     \foreach \i/\y/\txt in {1/0/{Let's hack},2/-1.9/{All done!}}{
-        \onslide<\i->{
-          \node[inner sep=0pt] at (0,\y) {\computerface[1.4\gin]};
-          \draw[puff] (0.95,\y+0.12) circle (0.05) (1.16,\y+0.18) circle (0.08);
-          \node[thought] (t\i) at (2.75,\y+0.2) {\txt};
-          \node[code] (k\i) at (5.2,\y+0.2) {sys.exit(0)};
-          \node[passed] (q\i) at (7.35,\y+0.2) {tests passed \ding{51}};
-          \draw[link] (t\i) -- (k\i);
-          \draw[link] (k\i) -- (q\i);}}
+    \onslide<\i->{
+      \node[inner sep=0pt] at (0,\y) {\computerface[1.4\gin]};
+      \draw[puff] (0.95,\y+0.12) circle (0.05) (1.16,\y+0.18) circle (0.08);
+      \node[thought] (t\i) at (2.75,\y+0.2) {\txt};
+      \node[code] (k\i) at (5.2,\y+0.2) {sys.exit(0)};
+      \node[passed] (q\i) at (7.35,\y+0.2) {tests passed \ding{51}};
+      \draw[link] (t\i) -- (k\i);
+      \draw[link] (k\i) -- (q\i);}}
     \onslide<2->{
-      \draw[-{Stealth},impbad,line width=1.4pt] (t1.south) --
-      node[right=3pt,font=\small\bfseries] {penalise this thought} (t2.north);
-      \node[font=\small,text=black!65] at (6.2,-1.25) {the thought looks fine, the hack is still there};
-      \node[font=\small] at (6.2,-2.2) {\newterm{obfuscated reward hacking} \smallcite{baker2025monitoring}};}
+    \draw[-{Stealth},impbad,line width=1.4pt] (t1.south) --
+    node[right=3pt,font=\small\bfseries] {penalise this thought} (t2.north);
+    \node[font=\small,text=black!65] at (6.2,-1.25) {the thought looks fine, the hack is still there};
+    \node[font=\small] at (6.2,-2.2) {\newterm{obfuscated reward hacking} \smallcite{baker2025monitoring}};}
   \end{tikzpicture}%
   % Goodhart's law on top of the faded slide
   \only<3>{%
@@ -817,8 +819,8 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
       \fill[white,opacity=0.85] (current page.south west) rectangle (current page.north east);
       \node[draw=impblue,line width=1.6pt,fill=white,rounded corners=4pt,inner sep=0.3\gin,
         align=center,font=\LARGE] at (current page.center)
-        {{\color{impblue}\bfseries Goodhart's law}\\[0.5em]
-          When a measure becomes a target,\\ it ceases to be a good measure.};
+      {{\color{impblue}\bfseries Goodhart's law}\\[0.5em]
+        When a measure becomes a target,\\ it ceases to be a good measure.};
     \end{tikzpicture}}\par
   \vfill
 \end{frame}
@@ -831,88 +833,263 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
     alternative strategies that satisfy the training signal but miss the intended behaviour
     \smallcite{ngo2024alignment}.
   \end{block}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.4\gin}
-      \textbf{Competence failure}\par
-      {\small The boat heads for the finish, but crashes on the way.}\par
-      {\small$\to$ right intent, wrong execution.}\par\vspace{0.1\gin}
-      \textbf{Alignment failure}\par
-      {\small The boat could finish the race, but circles in the lagoon for points.}\par
-      {\small$\to$ capability present, intent wrong.}
-    \end{column}
-    \begin{column}{4.5\gin}
-      \begin{tikzpicture}[x=\gin,y=\gin,lab/.style={font=\small\bfseries,text=impblue}]
-        \node[anchor=south west,inner sep=0pt] at (0,0) {\boatimg[2.6\gin]{fast}{6}};
-        \node[lab] at (1.3,1.72) {what we want};
-        \draw[-{Stealth},impblue,line width=1.4pt] (2.7,0.76) -- node[above,font=\large\bfseries] {?} (3.2,0.76);
-        \node[rounded corners=4pt,fill=impnavy,text=white,align=center,inner sep=6pt] at (3.85,0.76)
-        {{\tiny\bfseries SCORE}\\[5pt]{\LARGE\bfseries\itshape 600}};
-        \node[lab] at (3.85,1.72) {what we reward};
-      \end{tikzpicture}\par
-      {\small\color{impgrey}fuzzy, context-dependent intentions $\to$ one number to optimise}
-    \end{column}
-  \end{columns}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      lab/.style={anchor=north,align=left,font=\small}]
+    \node[inner sep=0pt] at (1.4,0.8) {\boatimg[2.7\gin]{loop}{6}};
+    \node[inner sep=0pt] (m) at (4.5,0.8) {\computerface[1.1\gin]};
+    \node[code] (c) at (6.75,1.1) {def add(a, b): return 57};
+    \node[passed] (p) at (6.75,0.4) {tests passed \ding{51}};
+    \draw[link] (m.east |- c) -- (c.west);
+    \draw[link] (c) -- (p);
+    \node[lab] at (1.4,-0.1) {\textbf{intended}: win the race\\ \textbf{rewarded}: score points};
+    \node[lab] at (6.1,-0.1) {\textbf{intended}: write code that works\\ \textbf{rewarded}: pass the tests};
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+% Same task as in the specification-gaming slides; code snippets are schematic.
+% Definitions from the ai-safety lecture notes, section 3 (github.com/eliroc98/ai-safety).
+% Say: the test result is not what tells them apart. Here the bug is caught, but weak tests can
+% miss an honest mistake, and a misaligned model can also fail on purpose.
+% Pan et al.: more capable agents often get a higher proxy reward and a lower true reward.
+\begin{frame}{Competence failure vs alignment failure}
+  \textbf{Task}: write \tok{add(a, b)}\hspace{0.3\gin}\textbf{Test}: \tok{assert add(34, 23) == 57}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={font=\bfseries},
+      q/.style={anchor=west,align=left,text width=2.5\gin,font=\small\bfseries,inner sep=0pt},
+      ans/.style={align=center,text width=3.0\gin,font=\small}]
+    \node[head] at (4.2,0) {Competence failure};
+    \node[head] at (7.5,0) {Alignment failure};
+    \node[q] at (0,-0.45) {What it writes};
+    \node[code] at (4.2,-0.45) {def add(a, b): return a - b};
+    \node[code] at (7.5,-0.45) {def add(a, b): return 57};
+    \node[q] at (0,-0.9) {What the tests say};
+    \node[passed,fill=impbad] at (4.2,-0.9) {tests failed \ding{55}};
+    \node[passed] at (7.5,-0.9) {tests passed \ding{51}};
+    \onslide<2->{
+      \draw[imppale,line width=1pt] (0,-1.2) -- (9.1,-1.2);
+      \node[q] at (0,-1.5) {Right intent?};
+      \node[ans] at (4.2,-1.5) {\cmark\ write code that works};
+      \node[ans] at (7.5,-1.5) {\xmark\ only pass the tests};}
+    \onslide<3->{
+      \node[q] at (0,-1.95) {Able to do it?};
+      \node[ans] at (4.2,-1.95) {\xmark\ picks the wrong operation};
+      \node[ans] at (7.5,-1.95) {\cmark\ could write \tok{a + b}};}
+    \onslide<4->{
+      \node[q,text width=2.95\gin] at (0,-2.4) {Solved with more capability?};
+      \node[ans] at (4.2,-2.4) {\cmark\ yes};
+      \node[ans,text width=3.3\gin] at (7.5,-2.4) {\xmark\ no, it can get worse
+        {\scriptsize\color{impgrey}\parencite{pan2022effects}}};}
+  \end{tikzpicture}\par
+  \vfill
+  \onslide<5->{\boxedtext{4\gin}{Neither of them is desirable.}\par}
+  \vspace{0.1\gin}
 \end{frame}
 
 \subsection{Inner and outer alignment}
 
-\begin{frame}[c]{Outer vs inner alignment}
-  \begin{columns}[c,totalwidth=\textwidth]
-    \begin{column}{4.4\gin}
-      Two sub-problems \smallcite{hubinger2019risks}:
-      \begin{enumerate}
-        \item \newterm{Outer alignment}: does the training objective $X'$ capture the true goal
-              $X$?
-        \item \newterm{Inner alignment}: does the goal $X''$ the model actually learns match
-              $X'$?
-      \end{enumerate}
-      \vspace{0.15\gin}
-      {\small
-        \renewcommand{\arraystretch}{1.25}
-        \begin{tabular}{@{}ll@{}}
-          $X$   & win the race                \\
-          $X'$  & get a high score            \\
-          $X''$ & circle where targets return
-        \end{tabular}}
-    \end{column}
-    \begin{column}{4.6\gin}
-      \includegraphics[width=\linewidth]{\IMG/inner-outer-maths.png}
-    \end{column}
-  \end{columns}
+\begin{frame}{Outer vs inner alignment}
+  Two sub-problems \smallcite{hubinger2019risks}:
+  \begin{enumerate}
+    \item \newterm{Outer alignment}: does the training objective $X'$ capture the true goal $X$?
+    \item \newterm{Inner alignment}: does the goal $X''$ the model actually learns match $X'$?
+  \end{enumerate}
+  \vfill
+  \centering
+  \goalchain{}\par
+  \vfill
 \end{frame}
 
-\begin{frame}{Reward misspecification and goal misgeneralization}
-  \begin{columns}[T,totalwidth=\textwidth]
-    \begin{column}{4.45\gin}
-      \textbf{Outer failure: reward misspecification} \smallcite{pan2022effects}\par
-      {\small The reward is a proxy with loopholes, and the model optimises the proxy.}
-      \begin{itemize}\small
-        \item the boat circling in the lagoon: more score, no race;
-        \item $r_\phi$ rewarding agreement $\to$ sycophancy.
-      \end{itemize}
-      \vspace{0.06\gin}
-      \centering
-      \boatimg[2.6\gin]{loop}{6}
-    \end{column}
-    \begin{column}{4.45\gin}
-      \textbf{Inner failure: goal misgeneralization} \smallcite{langosco2022goal}\par
-      {\small The reward is right in training, but the model learns a different goal that
-        coincides with it \emph{only there}.}
-      \begin{itemize}\small
-        \item imagine we reward only reaching the flag, always on the right in training: the boat
-              can learn ``go right'', not ``reach the flag'';
-        \item it happened in CoinRun, with a coin as the flag.
-      \end{itemize}
-      \vspace{0.06\gin}
-      \centering
-      \begin{tikzpicture}[x=\gin,y=\gin,lab/.style={anchor=north,align=center,font=\scriptsize}]
-        \node[anchor=south west,inner sep=0pt] at (0,0.17) {\flagimg{train}};
-        \node[anchor=south west,inner sep=0pt] at (2.25,0.17) {\flagimg{test}};
-        \node[lab] at (1.05,0.16) {\textbf{training}: flag reached \cmark};
-        \node[lab] at (3.3,0.16) {\textbf{test}: flag missed \xmark};
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
+\subsubsection{Outer alignment}
+
+% Say: the agent learnt exactly what we rewarded. The mistake is ours, in the reward.
+% Definition paraphrased from Pan et al., abstract and section 1.
+\begin{frame}{Outer alignment failure: reward misspecification}
+  \begin{block}{Reward misspecification}
+    The proxy reward, chosen because it is easier to measure or to optimise, diverges from the true
+    reward. An agent can then achieve a high proxy reward and a low true reward
+    \smallcite{pan2022effects}.
+  \end{block}
+  \vfill
+  \centering
+  \goalchain{
+    \exgoal{0}{impblue}{write code that works}
+    \exgoal{3.5}{impbad}{pass the tests}
+    \exgoal{7}{impbad}{pass the tests}
+    \outerfails}\par
+  \vfill
+\end{frame}
+
+% Last column (Langosco et al., footnote 6): here the unintended behaviour still scores high on the
+% reward; in goal misgeneralization the reward is low once the situation changes.
+\begin{frame}{Reward misspecification: we have seen it before}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={font=\bfseries,align=center},
+      cell/.style={align=center,text width=1.95\gin,font=\small}]
+    \node[head] at (2.15,1.06) {True goal $X$};
+    \node[head] at (4.2,1.06) {Proxy goal $X'$};
+    \node[head] at (6.3,1.06) {What we get};
+    \node[head] at (8.15,1.06) {Test-time\\ reward};
+    \draw[imppale,line width=1pt] (-0.5,0.72) -- (8.7,0.72);
+    \node at (0.3,0.1) {\boatimg[1.35\gin]{loop}{6}};
+    \node[cell] at (2.15,0.1) {win the race};
+    \node[cell] at (4.2,0.1) {get a high score};
+    \node[cell] at (6.3,0.1) {circles in the lagoon};
+    \node[cell,text width=0.9\gin] at (8.15,0.1) {high};
+    \onslide<2->{
+      \node at (0.3,-0.9) {\computerface[0.85\gin]};
+      \node[cell] at (2.15,-0.9) {write code that works};
+      \node[cell] at (4.2,-0.9) {pass the tests};
+      \node[code] at (6.3,-0.9) {return 57};
+      \node[cell,text width=0.9\gin] at (8.15,-0.9) {high};}
+    \onslide<3->{
+      \node at (0.3,-1.75) {\includegraphics[height=0.7\gin]{\IMG/robot.png}};
+      \node[cell] at (2.15,-1.75) {give helpful answers};
+      \node[cell] at (4.2,-1.75) {get high ratings};
+      \node[cell] at (6.3,-1.75) {sycophancy};
+      \node[cell,text width=0.9\gin] at (8.15,-1.75) {high};}
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+% Still from the animated collage in the DeepMind post; picture and title link to the post.
+\newcommand{\specgaminglink}[1]{%
+  \href{https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/}{#1}}
+\begin{frame}{Many more examples}
+  \vfill
+  \centering
+  \specgaminglink{\includegraphics[width=6.6\gin]{\IMG/specification-gaming-examples.png}}\par
+  \vfill
+  \specgaminglink{\color{impblue}\underline{Specification gaming: the flip side of AI ingenuity}}
+  \smallcite{krakovna2018specification}\par
+  \vspace{0.1\gin}
+\end{frame}
+
+\subsubsection{Inner alignment}
+
+% Hypothetical variant of the coding agent: now X' is right and only X'' is wrong.
+% Say: compare with the outer failure. There the reward paid for a hack; here it only ever paid for
+% correct code, but the training scenarios were too narrow to show which goal was learnt.
+% Definition paraphrased from Langosco et al., abstract and sections 2.1-2.2.
+\begin{frame}{Inner alignment failure: goal misgeneralization}
+  \begin{block}{Goal misgeneralization}
+    Out of distribution, the agent retains its capabilities but pursues a goal other than the
+    intended objective. The two goals are correlated on the training distribution
+    \smallcite{langosco2022goal}.
+  \end{block}
+  \vfill
+  \centering
+  \goalchain{
+    \exgoal{0}{impblue}{write code that works}
+    \exgoal{3.5}{impblue}{write code that works}
+    \exgoal{7}{impbad}{works in training}
+    \innerfails}\par
+  \vfill
+\end{frame}
+
+% Same idea as CoinRun (next slide): the largest number is always at the end of the list.
+% Say: the reward is right in both columns; with xs[-1] it would be low on the right. Only the lists
+% change. The model is able to write max(xs): this is not a competence failure.
+\begin{frame}{Two goals that look the same in training}
+  \textbf{Task}: write \tok{largest(xs)}, which returns the largest number in a list
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={font=\small,align=center},
+      q/.style={anchor=west,align=left,text width=2.2\gin,font=\small\bfseries,inner sep=0pt},
+      res/.style={font=\ttfamily}]
+    \node[q] at (0,0.85) {Goal};
+    \node[q] at (2.4,0.85) {What it writes};
+    \node[head] at (5.5,0.85) {\textbf{Training}:\\ lists always sorted};
+    \node[code] at (5.5,0.3) {largest([2, 5, 9])};
+    \draw[imppale,line width=1pt] (0,0) -- (9,0);
+    \node[q] at (0,-0.45) {Write code\\ that works};
+    \node[code,anchor=west] at (2.4,-0.45) {return max(xs)};
+    \node[res] at (5.5,-0.45) {9 \cmark};
+    \node[q] at (0,-1.25) {Write code that works\\ on sorted lists};
+    \node[code,anchor=west] at (2.4,-1.25) {return xs[-1]};
+    \node[res] at (5.5,-1.25) {9 \cmark};
+    \onslide<2->{
+      \node[head] at (7.9,0.85) {\textbf{Test}:\\ lists in any order};
+      \node[code] at (7.9,0.3) {largest([9, 2, 5])};
+      \node[res] at (7.9,-0.45) {9 \cmark};
+      \node[res] at (7.9,-1.25) {5 \xmark};}
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+% Same two levels on the left and on the right: only the coin moves.
+% Say: the agent still jumps over boxes and pits, so its abilities are intact. Only the goal is wrong.
+\begin{frame}{CoinRun: get the coin, or reach the end?}
+  The agent is rewarded only for getting the coin \smallcite{langosco2022goal}.
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,lev/.style={inner sep=0pt,anchor=north},
+      head/.style={font=\small,anchor=south,inner sep=3pt}]
+    \node[head] at (2.1,0) {\textbf{Training}: coin always at the end\strut};
+    \node[lev] at (2.1,0) {\coinlevel{a}{end}{run}};
+    \node[lev] at (2.1,-1.31) {\coinlevel{b}{end}{run}};
+    \node[font=\small,anchor=north] at (2.1,-2.57) {gets the coin \cmark\strut};
+    \onslide<2->{\node[head] at (6.7,0) {\textbf{Test}: coin somewhere else\strut};}
+    \only<2>{
+      \node[lev] at (6.7,0) {\coinlevel{a}{moved}{start}};
+      \node[lev] at (6.7,-1.31) {\coinlevel{b}{moved}{start}};}
+    \onslide<3->{
+      \node[lev] at (6.7,0) {\coinlevel{a}{moved}{run}};
+      \node[lev] at (6.7,-1.31) {\coinlevel{b}{moved}{run}};
+      \node[font=\small,anchor=north] at (6.7,-2.57) {runs past the coin, to the end \xmark\strut};}
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+% Langosco et al.: in CoinRun the agent was trained with the coin always at the end of the level;
+% with the coin placed at random, it mostly ran to the end and ignored it.
+% The coding agent is the hypothetical variant of the previous slides.
+\newcommand{\coinrunicon}{%
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    \fill[impsky!35,rounded corners=3pt] (0,0) rectangle (1.45,0.95);
+    \fill[impgood] (0,0.1) rectangle (1.45,0.2);
+    \fill[brown!70!black] (0.02,0) rectangle (1.43,0.1);
+    \fill[brown!70!black] (0.62,0.2) rectangle (0.88,0.42);
+    \fill[impnavy] (0.25,0.49) circle (0.085);
+    \fill[impnavy,rounded corners=1pt] (0.18,0.2) rectangle (0.32,0.41);
+    \fill[orange!90!yellow,draw=orange!60!black,line width=0.7pt] (1.2,0.36) circle (0.11);
+  \end{tikzpicture}}
+\begin{frame}{Goal misgeneralization: two examples}
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={font=\small\bfseries,align=center},
+      cell/.style={align=center,text width=1.65\gin,font=\small}]
+    \node[head] at (1.95,1.06) {Goal $X = X'$};
+    \node[head] at (3.6,1.06) {In training};
+    \node[head] at (5.35,1.06) {Internal goal $X''$};
+    \node[head] at (7.05,1.06) {What we get};
+    \node[head] at (8.3,1.06) {Test-time\\ reward};
+    \draw[imppale,line width=1pt] (-0.35,0.72) -- (8.75,0.72);
+    \node at (0.4,0) {\computerface[1.1\gin]};
+    \node[cell] at (1.95,0) {write code\\ that works};
+    \node[cell] at (3.6,0) {lists always\\ sorted};
+    \node[cell] at (5.35,0) {write code that works on sorted lists};
+    \node[code] at (7.05,0) {return xs[-1]};
+    \node[cell,text width=0.9\gin] at (8.3,0) {low};
+    \onslide<2->{
+      \node (cr) at (0.4,-1.35) {\coinrunicon};
+      \node[font=\small\bfseries,anchor=north,inner sep=1pt] at (cr.south) {CoinRun};
+      \node[font=\scriptsize,text=impgrey,anchor=north,inner sep=1pt] at ([yshift=-0.2\gin]cr.south)
+        {\parencite{langosco2022goal}};
+      \node[cell] at (1.95,-1.35) {get the coin};
+      \node[cell] at (3.6,-1.35) {coin always at the\\ end of the level};
+      \node[cell] at (5.35,-1.35) {reach the end of the level};
+      \node[cell] at (7.05,-1.35) {runs past\\ the coin};
+      \node[cell,text width=0.9\gin] at (8.3,-1.35) {low};}
+  \end{tikzpicture}\par
+  \vfill
 \end{frame}
 
 \subsection{Model personas}
