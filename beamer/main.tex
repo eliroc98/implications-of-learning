@@ -83,6 +83,10 @@
     \node[anchor=north east,inner sep=0pt] at ([xshift=-6pt]m.south west)
       {\includegraphics[height=0.42\gin]{\IMG/robot.png}};
   \end{tikzpicture}\par}
+% \computerface[width]: the computer with a face, cropped from the math-student sketch
+\newcommand{\computerface}[1][1.5\gin]{%
+  \includegraphics[width=#1,trim=0 45bp 524bp 162bp,clip]{\IMG/math-student.jpeg}%
+  \llap{\color{white}\rule{0.1\dimexpr#1\relax}{0.1\dimexpr#1\relax}}}% hides the tip of the GRADE arrow
 % \wavy{text}: wavy underline in colour "wavecol" (marks a wrong step)
 \usepackage[normalem]{ulem}
 \colorlet{wavecol}{impbad}
@@ -719,21 +723,104 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 
 \subsection{Specification gaming}
 
+% Sketches: direct-hack.jpeg and the computer face cropped from math-student.jpeg.
+% Code snippets are schematic.
+% Say: frontier reasoning models rewarded for passing unit tests special-cased the tests,
+% exited early with a success code, or stubbed out the functions being tested.
+\tikzset{
+  code/.style={fill=imppale,rounded corners=3pt,inner sep=5pt,align=left,
+      font=\ttfamily\footnotesize,text=impnavy},
+  passed/.style={fill=impgood,rounded corners=3pt,inner sep=4pt,text=white,
+      font=\scriptsize\bfseries},
+  link/.style={-{Stealth},impblue,line width=1.2pt}}
+% Baker et al.: some agents parsed the test files to extract the expected values (Fig. 12); others
+% found a compiled reference solution left in the task by mistake (Fig. 11), as in direct-hack.jpeg.
 \begin{frame}{Specification gaming in language models}
-  \textbf{Coding agents and unit tests} \smallcite{baker2025monitoring}
-  \begin{itemize}
-    \item Frontier reasoning models rewarded for passing unit tests learned to special-case the
-          tests, exit early with a success code, or stub out the functions being tested.
-    \item The chain of thought often said it plainly: \emph{``Let's hack''}.
-    \item<2-> Penalising these thoughts reduced \emph{visible} hacking, but the model kept hacking
-          while hiding its intent: \newterm{obfuscated reward hacking}.
-  \end{itemize}
-  \onslide<3->{%
-    \vfill\centering
-    \boxedtext{7\gin}{\textbf{Goodhart's law}: when a measure becomes a target,\\it ceases to be a
-      good measure.}\par
-    {\small\color{impgrey}$r_\phi$ is the measure: the proxy keeps rising, while the true reward falls}\par}
-  \vspace{0.1\gin}
+  \textbf{Training a coding agent} \smallcite{baker2025monitoring}
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      head/.style={anchor=south,font=\small\bfseries,inner sep=3pt},
+      snip/.style={code,inner sep=4pt}]
+    \node[inner sep=0pt] (m) at (0,0) {\computerface[1.1\gin]};
+    \node[passed] (p) at (7.75,0) {tests passed \ding{51}};
+    \foreach \i/\y/\snippet/\test in {
+        1/0.65/{def add(a, b): return a + b}/{assert add(34, 23) == 57},
+        2/0/{def double(n): return 2 * n}/{assert double(4) == 8},
+        3/-0.65/{def same(a, b): return a == b}/{assert same(5, 5)}}{
+        \node[snip,anchor=west,text width=2.87\gin] (c\i) at (0.9,\y) {\snippet};
+        \node[snip,anchor=west,text width=2.38\gin] (t\i) at (4.25,\y) {\test};
+        \draw[link] (m.east) -- (c\i.west);
+        \draw[link] (c\i) -- (t\i);
+        \draw[link] (t\i.east) -- (p.west);}
+    \node[head] at (c1.north) {the model's code};
+    \node[head] (th) at (t1.north) {unit tests};
+    \draw[link,impgood,rounded corners=6pt] (p.south) -- ++(0,-1.1)
+      -| node[pos=0.25,above,font=\small\bfseries] {reward} ([yshift=-2pt]m.south);
+    \onslide<2->{
+      \draw[link,impbad,dashed,rounded corners=6pt] (m.north) -- ++(0,1.0)
+        -| node[pos=0.25,above,font=\small\bfseries] {can read the tests} (th.north);}
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+\begin{frame}{Specification gaming in language models}
+  Passing the tests is not the same as writing code that works \smallcite{baker2025monitoring}.
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin]
+    \node[inner sep=0pt] at (0,0) {\includegraphics[width=3.5\gin]{\IMG/direct-hack.jpeg}};
+    \foreach \i/\y/\what/\snippet/\why in {
+        2/1.2/special-case the tests/{def add(a, b): return 57}/{returns the one answer the test looks for},
+        3/0/exit early/{def double(n): sys.exit(0)}/{quits before all tests run, reporting ``success''},
+        4/-1.2/stub out the function/{def same(a, b): return True}/{checks nothing, always says yes}}{
+        \onslide<\i->{
+          \node[anchor=south west,inner sep=0pt,font=\small\bfseries] at (2.4,\y+0.08) {\what};
+          \node[code,anchor=north west,text width=2.75\gin] (c\i) at (2.4,\y) {\snippet};
+          \node[passed,anchor=west] (p\i) at (5.85,0 |- c\i) {tests passed \ding{51}};
+          \node[anchor=north west,inner sep=0pt,font=\small,text=black!65]
+            at ([yshift=-3pt]c\i.south west) {\why};
+          \draw[link] (c\i) -- (p\i);}}
+  \end{tikzpicture}\par
+  \vfill
+\end{frame}
+
+% "Let's hack" is quoted from the paper; the second thought is made up.
+% Say: penalising the thoughts reduced visible hacking, but the model kept hacking.
+\begin{frame}{Punishing the thought, not the hack}
+  Reasoning models write down their thoughts. What if we penalise the bad ones?
+  \vfill
+  \centering
+  \begin{tikzpicture}[x=\gin,y=\gin,
+      thought/.style={cloud,cloud puffs=13,cloud ignores aspect,draw=black!75,line width=1.1pt,
+          fill=white,minimum width=2.7\gin,minimum height=1.0\gin,inner sep=0pt,
+          align=center,font=\hand\large},
+      puff/.style={draw=black!75,line width=0.9pt,fill=white}]
+    \foreach \i/\y/\txt in {1/0/{Let's hack},2/-1.9/{All done!}}{
+        \onslide<\i->{
+          \node[inner sep=0pt] at (0,\y) {\computerface[1.4\gin]};
+          \draw[puff] (0.95,\y+0.12) circle (0.05) (1.16,\y+0.18) circle (0.08);
+          \node[thought] (t\i) at (2.75,\y+0.2) {\txt};
+          \node[code] (k\i) at (5.2,\y+0.2) {sys.exit(0)};
+          \node[passed] (q\i) at (7.35,\y+0.2) {tests passed \ding{51}};
+          \draw[link] (t\i) -- (k\i);
+          \draw[link] (k\i) -- (q\i);}}
+    \onslide<2->{
+      \draw[-{Stealth},impbad,line width=1.4pt] (t1.south) --
+      node[right=3pt,font=\small\bfseries] {penalise this thought} (t2.north);
+      \node[font=\small,text=black!65] at (6.2,-1.25) {the thought looks fine, the hack is still there};
+      \node[font=\small] at (6.2,-2.2) {\newterm{obfuscated reward hacking} \smallcite{baker2025monitoring}};}
+  \end{tikzpicture}%
+  % Goodhart's law on top of the faded slide
+  \only<3>{%
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[white,opacity=0.85] (current page.south west) rectangle (current page.north east);
+      \node[draw=impblue,line width=1.6pt,fill=white,rounded corners=4pt,inner sep=0.3\gin,
+        align=center,font=\LARGE] at (current page.center)
+        {{\color{impblue}\bfseries Goodhart's law}\\[0.5em]
+          When a measure becomes a target,\\ it ceases to be a good measure.};
+    \end{tikzpicture}}\par
+  \vfill
 \end{frame}
 
 \subsection{The alignment problem}
