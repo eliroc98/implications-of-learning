@@ -1170,6 +1170,8 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
 
 \subsection{Multi-agent risks}
 
+% Calvano et al.: Q-learning agents set prices for competing firms and learn to keep them above the
+% competitive level, without communicating. Say: if humans did it explicitly, it would be illegal.
 \begin{frame}{From one model to many}
   Models as \newterm{agents} that interact with other agents and with humans.
   New failure modes \smallcite{dafoe2020open}:
@@ -1188,12 +1190,30 @@ link/.style={-{Stealth},impblue,line width=1.2pt}}
       {\small the agents coordinate, in ways that harm human interests}
     \end{column}
   \end{columns}
-  \vfill
+  \vspace{-0.12\gin}
   \onslide<2->{%
-    \textbf{Example: algorithmic pricing} \smallcite{calvano2020artificial}. RL agents setting
-    prices for competing firms, each maximising its own profit, learn to keep prices high without
-    communicating. If humans did it explicitly, it would be illegal.}
-  \vspace{0.1\gin}
+    \centering
+    \begin{tikzpicture}[x=\gin,y=\gin,
+        firm/.style={fill=impgrey!18,rounded corners=4pt,inner sep=6pt,align=center,
+            text width=2.75\gin,font=\small},
+        link/.style={-{Stealth},impblue,line width=1.2pt},
+        level/.style={dashed,impgrey,line width=0.9pt},
+        lev/.style={anchor=west,font=\small}]
+      \foreach \n/\y in {A/0.4,B/-0.4}{
+          \node[inner sep=0pt] (m\n) at (0,\y) {\computerface[0.7\gin]};
+          \node[firm,anchor=west] (f\n) at (0.6,\y) {\textbf{firm \n}: maximise own profit};}
+      \draw[impgrey,dashed,line width=0.9pt] (fA) -- node[fill=white,inner sep=2pt] {\xmark}
+        node[anchor=west,xshift=0.12\gin,font=\small,text=impgrey] {no communication} (fB);
+      % price scale: positions are qualitative
+      \draw[-{Stealth},line width=1pt] (5.4,-0.65) -- (5.4,0.72) node[anchor=east,font=\small] {price};
+      \draw[level] (5.4,0.5) -- (6.9,0.5) node[lev,text=impgrey] {monopoly price};
+      \draw[level] (5.4,-0.5) -- (6.9,-0.5) node[lev,text=impgrey] {competitive price};
+      \draw[impbad,line width=2pt] (5.4,0.2) -- (6.9,0.2) node[lev,font=\small\bfseries] {learned price};
+      \draw[link] (fA.east) -- (5.3,0.24);
+      \draw[link] (fB.east) -- (5.3,0.16);
+    \end{tikzpicture}\par
+    \vspace{-0.2\gin}
+    Algorithmic pricing \smallcite{calvano2020artificial}\par}
 \end{frame}
 
 \subsection{The Hugging Face incident}
