@@ -34,3 +34,23 @@
 - **Control:** input and output filters, monitors, sandboxes (pros and cons)
   - Attacks: jailbreaks and indirect prompt injection
 
+
+## License
+
+© 2026 Elisabetta Rocchetti. This material is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (full text in [LICENSE](LICENSE)). You are free to use, share and adapt it, **as long as you cite it**, link to the license and say if you made changes.
+
+Please cite it as:
+
+> Elisabetta Rocchetti (2026). *Implications of Learning: From next-token prediction to the alignment problem*. Lecture slides, Università degli Studi di Trieste. https://github.com/eliroc98/implications-of-learning
+
+```bibtex
+@misc{rocchetti2026implications,
+  author       = {Rocchetti, Elisabetta},
+  title        = {Implications of Learning: From next-token prediction to the alignment problem},
+  year         = {2026},
+  howpublished = {Lecture slides, Universit{\`a} degli Studi di Trieste},
+  url          = {https://github.com/eliroc98/implications-of-learning}
+}
+```
+
+The license does not cover third-party material, such as images, screenshots and figures from other sources, which remains under the terms of its respective owners.
