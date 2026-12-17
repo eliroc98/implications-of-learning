@@ -27,9 +27,6 @@
 \usepackage{booktabs}
 \usepackage{fontawesome5}
 
-% chat snippets
-\newcommand{\usr}[1]{{\color{impblue}\bfseries User:}~#1}
-\newcommand{\mdl}[1]{{\color{impsky!70!black}\bfseries Model:}~#1}
 \newcommand{\tok}[1]{{\ttfamily\color{impblue}#1}}
 
 % \probbars{label/prob/colour,...}: a next-token distribution
@@ -164,8 +161,7 @@
 \begin{frame}{Where do the probabilities come from?}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{4.5\gin}
-      \usr{Which is the capital of Italy?}\par
-      \mdl{The capital of Italy is \_}\par
+      \tok{The capital of Italy is \_}\par
       \vspace{0.05\gin}
       \probbars{Rome/0.81/impblue,a/0.06/imppale,the/0.05/imppale,Milan/0.03/imppale,airplane/0.00/imppale}
     \end{column}
@@ -199,19 +195,15 @@
 \begin{frame}{NTP is the model's only tool}
   \begin{columns}[T,totalwidth=\textwidth]
     \begin{column}{5.4\gin}
-      \textbf{The model}: $2+2$ is \dots\par
-      \vspace{0.02\gin}
       \centering
       \begin{tikzpicture}
-        \node[inner sep=0pt] (n) {\includegraphics[width=4.85\gin]{\IMG/next-token-2plus2.png}};
+        \node[inner sep=0pt] (n) {\includegraphics[width=4.85\gin,trim=0 0 0 345bp,clip]{\IMG/next-token-2plus2.png}};
         \node[anchor=south west,inner sep=0pt] at ([yshift=0.05\gin]n.south west)
         {\includegraphics[height=0.85\gin]{\IMG/robot.png}};
       \end{tikzpicture}\par
     \end{column}
     \begin{column}{3.5\gin}
       \onslide<2->{%
-        \textbf{A human}: applies the column-addition algorithm.\par
-        \vspace{0.02\gin}
         \centering
         \begin{tikzpicture}
           \node[inner sep=0pt] (c) {\columnaddition};
@@ -511,7 +503,7 @@ stp/.style={anchor=west,align=left,text width=2.5\gin}}
 % Both plots come from code/weight-changes (plot.py writes images/weight-changes*.tex).
 % The upper plot stays on every slide; the panels below it make room for the
 % objectives and the takeaway.
-\begin{frame}[t]{What post-training changes, and what it does not}
+\begin{frame}[t]{What post-training changes}
   \centering
   \input{images/weight-changes}\par
   \vspace{-0.05\gin}
