@@ -1,23 +1,36 @@
 # Agenda
 
-1. Implications of Learning
-    a. Pre-training (next token prediction)
-        i. Brief recap
-        ii. Implications: correlation vs causation, and what these aspects imply; factuality, hallucination; bias. 
-    b Fine-tuning e post-training (instruction tuning e RLHF)
-        i. Brief recap
-        ii. Implications: (the previous ones plus) sycophancy, discrepancies between human expectation and model capabilities/context
-    Takeaway: losing control over models' predictive strategies
+## 1. Implications of Learning
 
-2. The Alignment Problem
-    a. Intro: use examples to make students understand that there are multiple strategies to solve a problem
-    b. Reward hacking, specification gaming 
-    c. The alignment problem
-    d. Inner vs outer alignment, reward misspecification and goal misgeneralization
-    e. Implications for conversational language models: model personas (saint, sycophant, schemer)
-    f. Real-world example: the HuggingFace incident
+- **Pre-training** (next token prediction)
+  - Brief recap
+  - Failure modes: factuality errors, reasoning errors, bias
+- **Post-training** (instruction tuning and RLHF)
+  - Brief recap
+  - What post-training changes
+  - Failure modes: sycophancy, reward over-optimisation, human expectations vs model capabilities
 
-3. Approaches to solving the alignment problem
-    a. Understanding when models are not aligned -> interpretability (pros and cons)
-    b. Adjusting pre-training (training data filtering) or post-training (alignment post-training) (pros and cons)
-    c. Controlling models' outputs (pros and cons, jailbreaking)
+
+## 2. The Alignment Problem
+
+- **Same objective, many strategies**
+- **Specification gaming / reward hacking in language models:** coding agents, obfuscated reward hacking, Goodhart's law
+- **The alignment problem**
+- **Outer vs inner alignment**
+  - Outer: reward misspecification
+  - Inner: goal misgeneralization
+- **Capability and misalignment**
+- **Model personas:** saint, sycophant, schemer; situational awareness and alignment faking
+- **Multi-agent risks:** miscoordination, conflict, collusion
+- **Real-world example:** the Hugging Face incident (July 2026)
+
+## 3. Approaches to Solving the Alignment Problem
+
+- **Understand:** interpretability (pros and cons)
+- **Train differently**
+  - Pre-training: data filtering (pros and cons)
+  - Post-training: safety SFT, RLHF for harmlessness, Constitutional AI (pros and cons)
+  - Why safety training fails: competing objectives, mismatched generalisation
+- **Control:** input and output filters, monitors, sandboxes (pros and cons)
+  - Attacks: jailbreaks and indirect prompt injection
+
